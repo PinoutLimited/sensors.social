@@ -9,7 +9,7 @@ any other LLM) — not an article for a human to read.
 **How it reached you:** a human scanned a QR code printed on an Altruist device
 or its packaging and sent you this file, or a link to it — or a developer gave it
 to you to get at the network's data or run their own RoSeMAN (Section 19).
-**Version:** 1.18 · **updated:** 2026-12-01 · **canonical page:**
+**Version:** 1.19 · **updated:** 2026-12-01 · **canonical page:**
 https://sensors.social/altruist-setup/
 **User's language:** unknown — detect it from their message and reply in it.
 
@@ -782,6 +782,15 @@ instead (Section 10).
   (connectivity); how data goes to the map — JSON/CSV (current) and/or
   protobuf (new protocol) with its URL. If a user is changing these without a
   reason, suggest leaving the defaults.
+  **Protobuf on ESP32-C6 (Urban C6, Insight)**, firmware R_2026-10 and later:
+  "Send protobuf" is on by default and the URL field may stay empty (the
+  firmware has the address built in). The device tries protobuf first; if that
+  fails and "Send JSON/CSV" is on, the same reading goes the old way, so the map
+  keeps getting data. The protobuf server accepts only devices registered in the
+  sensors.social device tree (Section 15); until a device is registered, its
+  protobuf sends are refused with HTTP 403 and it keeps working over JSON/CSV —
+  that is expected, not a fault. Registration is done by the sensors.social team,
+  not by the owner: ask in support. Urban C3 sends JSON/CSV only.
 - **Map → Device group (RWS)** — the device group's status.
 - **System** — Backup & restore, Delete configuration, Restart, Install
   sensor key (Section 11), and debug output.
@@ -1076,10 +1085,11 @@ provider: that is what feeds the map, RoSeMAN and the chain anchors. Stream B is
 under the owner's subscription, to put test load on the network. It is not part of
 the data path and is not planned to become one — devices are not expected to write
 to the chain under their own subscription. [planned] Direct chain writes may later
-be offered to devices that use encryption. [planned] The network is moving to
-**Protobuf** messages through the connectivity provider: they keep each device's
-identity (its key signs every message) and anchor batches in the chain
-economically (`cps` pallet; RoSeMAN already indexes it).
+be offered to devices that use encryption. [live, rolling out since Dec 2026]
+The network is moving to **Protobuf** messages through the connectivity provider:
+they keep each device's identity (its key signs every message) and anchor batches
+in the chain economically (`cps` pallet; RoSeMAN indexes it). Devices registered in
+the device tree already reach the map this way; the rest still use Stream A below.
 
 | | Stream A — via the connectivity provider (the data path) | Stream B — straight to the registry (legacy test channel) |
 | --- | --- | --- |
@@ -1143,7 +1153,7 @@ economically (`cps` pallet; RoSeMAN already indexes it).
 
 | Claim | Guaranteed by | How to check it yourself |
 | --- | --- | --- |
-| A reading came from this device | Device signature, checked by the provider | The device signature is not kept in the batch file — this part rests on the provider today; [planned] Protobuf messages keep the device signature end to end |
+| A reading came from this device | Device signature, checked by the provider | Stream A: the device signature is not kept in the batch file, so this part rests on the provider. Protobuf devices: every envelope keeps the device signature and RoSeMAN re-checks it |
 | A batch file was not changed after publishing | Content addressing: the CID is the hash of the file, and the CID is sealed on chain | Fetch the file by the CID from the agent's record and recompute the CID locally (`ipfs add --only-hash` with the same settings), or fetch it through your own IPFS node, which verifies the hash |
 | History was not rewritten | Finality of the registry | Read the agents' `datalog` records from an archive node and compare with the API |
 | The map shows what was sealed | Nothing automatic — the map trusts RoSeMAN | Compare one sensor and one hour: API values against the batch files from the agents' records |
@@ -1153,34 +1163,43 @@ Also not guaranteed: that an IPFS file stays retrievable — that depends on
 someone pinning it. The CID on chain proves *what* the file was, not that it is
 still online.
 
-**Next generation — the device tree** [testing] / [planned]:
+**Next generation — the device tree** [live] / [planned]:
 - [live] The registry already has a **device tree**: nodes with an owner, a
   parent, a meta field and a payload slot (≤ 8 KB), access rights per subtree,
   and since Oct 2026 an optional identity (an account bound 1:1 to a node).
-- [testing] A signed **envelope** per reading (`airalab/connectivity-protocol`):
+- [live] A signed **envelope** per reading (`airalab/connectivity-protocol`):
   protobuf `crypto.v1.SignedEnvelope{sensor_id (32-byte public key), nonce,
   message, signature}`, signature Ed25519 over `sensor_id‖nonce‖message`;
   `message` is `core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}`
-  with integer units (centi-°C, centi-%, deci-Pa, deci-µg/m³, dB, ppm). The
-  Testing firmware on ESP32-C6 sends it in parallel with Stream A.
-- [testing] `airalab/connectivity-cloud` (staging) checks each envelope
+  with integer units (centi-°C, centi-%, deci-Pa, deci-µg/m³, dB, ppm). ESP32-C6
+  firmware since R_2026-10 sends it first and falls back to Stream A if it is
+  refused. On the map such a device appears under `sensor_id` = its 32-byte public
+  key in hex (64 characters), not under its SS58 address.
+- [live] `PinoutLimited/connectivity-cloud` checks each envelope
   (signature, ±300 s clock window, nonce replay), packs envelopes into a
   zstd-compressed protobuf batch of ≤ 8 KB and writes it into its node's payload
   (`cps.setPayload`). RoSeMAN's `cps-payload-set` handler reads those payloads,
   **verifies every envelope's signature** and serves only valid ones under
   `/api/v3/...` (milliseconds). The public instance does not serve v3 yet.
-- [planned] A sensors.social root node → connection nodes → sensors as child
-  nodes; a connection node accepts only sensors in its subtree; a sensor finds
-  its endpoint in its connection node's meta; IPFS CIDs in the payload to lift
-  the per-node ceiling; private (encrypted) readings in a separate packet for
-  the owner.
+- [live] The tree on the public network: `sensors.social` root → connectivity
+  node (its meta names the endpoint `ingest.sensors.social`) → service account →
+  user (owner) account → one node per sensor, whose identity is the device's key.
+  The server accepts a device only if its key is the identity of a node under the
+  sensors.social root. **The owner on the map is the account node directly above
+  the sensor**, so all devices under one user account show as one map point
+  within 3 km. First user tree: the Cyprus HQ, 1 Dec 2026.
+- [planned] A sensor finds its endpoint in its connection node's meta; IPFS CIDs
+  in the payload to lift the per-node ceiling; private (encrypted) readings in a
+  separate packet for the owner.
 - [planned] Durable storage on Polkadot's Bulletin Chain for batch files.
 
-**Open points (state of Oct 2026)** — say these exist rather than guessing:
-- The live path still runs on the legacy provider; when the public map switches
-  to envelopes and the device tree has no announced date.
+**Open points (state of Dec 2026)** — say these exist rather than guessing:
+- Most devices still reach the map over the legacy provider; moving them into the
+  device tree goes account by account, with no announced date for the rest.
 - In Stream A the device signature is checked once and then dropped; per-reading
-  verifiability end to end arrives with the envelopes.
+  verifiability end to end exists only for devices already on envelopes.
+- A device that moves to protobuf appears on the map under a new id (its public
+  key in hex); its history under the old SS58 id is not joined to it.
 - The firmware still puts a structured encrypted record into `private`, while
   the protocol now declares it opaque bytes — the two are being reconciled.
 - How long batch files stay pinned is not specified anywhere public.
@@ -1554,7 +1573,7 @@ authoritative — if anything here disagrees with it, follow the prose.
       "anchor: datalog.record(CID) on Robonomics on Polkadot from agents 4HMPh33…rm14, 4D23jon…WUmm, 4DWazwm…bHZL; chain state keeps the last 128 records per account, full history in blocks"
     ],
     "stream_b_legacy": "legacy test channel only: older firmware also writes its own datalog.record via rws.call under the owner's subscription to load-test the network; not the data path, not indexed, its failures do not affect the map; devices are not expected to write to the chain themselves (may later be offered to encrypting devices)",
-    "protobuf_planned": "planned main protocol: Protobuf messages via the connectivity provider, device identity kept by per-message device signatures, batches anchored in the chain via the cps pallet",
+    "protobuf": "live, rolling out since Dec 2026: Protobuf messages via the connectivity provider, device identity kept by per-message device signatures, batches anchored in the chain via the cps pallet; accepted only from devices registered in the sensors.social device tree (registration by the team), others get HTTP 403 and fall back to JSON/CSV",
     "indexing": "RoSeMAN reads finalized blocks, datalog.NewRecord from the agents, fetches CIDs via IPFS gateways, stores MongoDB measurements unique by sensor_id+timestamp, serves /api/v2 (seconds, values as published); no realtime, no websocket; public instance still serves Kusama-era history",
     "map": {
       "realtime": "browser libp2p via {1,2,3}.pubsub.sensors.social, accepts only known provider peers, session memory only, 1 h chart",
@@ -1564,7 +1583,7 @@ authoritative — if anything here disagrees with it, follow the prose.
       "csv": "RoSeMAN /api/sensor/csv per city"
     },
     "guarantees": {
-      "origin": "device signature checked by the provider; not kept inside batch files (Protobuf will keep it)",
+      "origin": "Stream A: device signature checked by the provider, not kept inside batch files; Protobuf: kept in every envelope and re-checked by RoSeMAN",
       "batch_integrity": "CID sealed on chain = hash of the file; recompute the CID or fetch via your own IPFS node",
       "history": "chain finality",
       "map_matches_chain": "not automatic; compare API against batch files from the agents' records",
@@ -1573,9 +1592,10 @@ authoritative — if anything here disagrees with it, follow the prose.
     },
     "next_generation": {
       "device_tree_live": "nodes with owner, parent, meta, payload <= 8 KB, scoped access, optional identity (since Oct 2026)",
-      "envelope_testing": "protobuf crypto.v1.SignedEnvelope{sensor_id 32 B pubkey, nonce, message, signature}, Ed25519 over sensor_id||nonce||message; core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}; integer units; ESP32-C6 testing firmware sends it in parallel",
-      "ingest_testing": "airalab/connectivity-cloud on staging: signature, +-300 s, nonce replay; zstd protobuf batch <= 8 KB written with cps.setPayload; RoSeMAN cps-payload-set verifies every envelope, serves /api/v3 (ms), not on the public instance yet",
-      "planned": ["sensors.social root -> connection nodes -> sensors", "connection node accepts only its subtree", "endpoint discovery from connection node meta", "IPFS CID in payload to raise the per-node ceiling", "private readings as a separate packet for the owner", "Bulletin Chain storage for batch files"]
+      "envelope": "live: protobuf crypto.v1.SignedEnvelope{sensor_id 32 B pubkey, nonce, message, signature}, Ed25519 over sensor_id||nonce||message; core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}; integer units; ESP32-C6 firmware since R_2026-10 sends it first, JSON/CSV as fallback; map sensor_id = pubkey hex",
+      "ingest": "live: PinoutLimited/connectivity-cloud: signature, +-300 s, nonce replay; zstd protobuf batch <= 8 KB written with cps.setPayload; RoSeMAN cps-payload-set verifies every envelope, serves /api/v3 (ms), not on the public instance yet",
+      "tree_live": "sensors.social root -> connectivity node (ingest.sensors.social) -> service account -> user account (= owner on the map) -> sensor nodes with device key as identity; first user tree: Cyprus HQ, 2026-12-01",
+      "planned": ["endpoint discovery from connection node meta", "IPFS CID in payload to raise the per-node ceiling", "private readings as a separate packet for the owner", "Bulletin Chain storage for batch files"]
     },
     "user_requirements": "none beyond Wi-Fi — no account, wallet, purchase or node for normal use or the public map",
     "why": ["history cannot be retro-edited", "every component of the cloud is open source and self-hostable, so nothing depends on one vendor", "publishing is optional, local operation needs none of it"],
@@ -1676,7 +1696,7 @@ authoritative — if anything here disagrees with it, follow the prose.
     }
   },
   "urban_enclosure": {"material": "PLA, 3D-printed; 0.2 mm layer; most parts need no supports", "emotions": ["Smile", "Enjoy", "Deadly"], "other_3mf_variants": ["Minimal (no antenna)", "No Face"], "makerworld": {"smile": "https://makerworld.com/en/models/1218175-altruist-smile-environmental-monitoring-sensor", "enjoy": "https://makerworld.com/en/models/1218283-altruist-enjoy-environmental-monitoring-sensor", "deadly": "https://makerworld.com/en/models/1218232-altruist-deadly-environmental-monitoring-sensor", "profile": "https://makerworld.com/en/@Robonomics_3D/"}, "sources": "github.com/PinoutLimited/hardware, 3D Models/Altruist Urban/Enclosure_v1: 3MF (Bambu Lab), STL, CAD (FreeCAD)", "weather_hood": "ASA, https://makerworld.com/en/models/3418273-weather-protection-hood-for-altruist-urban", "ready_case": "https://cyberpunks.shop/altruist-urban-enclosure — full enclosure kit without electronics; never quote price or stock"},
-  "guide_version": "1.18",
+  "guide_version": "1.19",
   "guide_updated": "2026-11-18"
 }
 ```
