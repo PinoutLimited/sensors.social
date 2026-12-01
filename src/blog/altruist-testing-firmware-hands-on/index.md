@@ -246,5 +246,5 @@ Testing exists so that problems surface here rather than on the sensors people
 have already mounted on their balconies. If something in the new interface reads
 wrong, behaves unexpectedly, or simply cannot be found where you looked for it —
 that is exactly the report we want. Open an issue at
-[github.com/airalab/altruist-firmware](https://github.com/airalab/altruist-firmware),
+[github.com/PinoutLimited/altruist-firmware](https://github.com/PinoutLimited/altruist-firmware),
 and mention the version and commit from the Technical details card.

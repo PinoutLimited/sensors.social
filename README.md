@@ -1,7 +1,7 @@
 # sensors.social
 
-[![License: AGPL-3.0](https://img.shields.io/github/license/airalab/sensors.social)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/airalab/sensors.social)](https://github.com/airalab/sensors.social/releases)
+[![License: AGPL-3.0](https://img.shields.io/github/license/PinoutLimited/sensors.social)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/PinoutLimited/sensors.social)](https://github.com/PinoutLimited/sensors.social/releases)
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fsensors.social&label=sensors.social)](https://sensors.social)
 
 ---
@@ -15,14 +15,14 @@ The platform supports two modes of operation:
 - **Peer-to-peer connectivity** for direct access to sensor data.
 - **Federative concept** for accumulating sensor data and displaying measurement history.
 
-Sensor data comes from [Altruist](https://github.com/airalab/altruist-firmware) and other citizen sensors via [sensors-connectivity](https://github.com/airalab/sensors-connectivity) and is served by [RoSeMAN](https://github.com/airalab/RoSeMAN). For connectivity and running your own server, see [Robonomics Academy](https://robonomics.academy/en/learn/sensors-connectivity-course/overview/).
+Sensor data comes from [Altruist](https://github.com/PinoutLimited/altruist-firmware) and other citizen sensors via [sensors-connectivity](https://github.com/PinoutLimited/sensors-connectivity) and is served by [RoSeMAN](https://github.com/airalab/RoSeMAN). For connectivity and running your own server, see [Robonomics Academy](https://robonomics.academy/en/learn/sensors-connectivity-course/overview/).
 
 ## Quick start
 
 Requires Node.js 16+ and npm.
 
 ```sh
-git clone https://github.com/airalab/sensors.social.git
+git clone https://github.com/PinoutLimited/sensors.social.git
 cd sensors.social
 npm install
 npm run dev

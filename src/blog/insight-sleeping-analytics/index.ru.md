@@ -252,6 +252,6 @@ Insight Sleep Analytics превращает данные о среде в ед�
 
 Система продолжает развиваться и улучшаться.
 
-Если вы используете Insight — ваш [feedback](https://github.com/airalab/altruist-firmware/issues) помогает развитию продукта.
+Если вы используете Insight — ваш [feedback](https://github.com/PinoutLimited/altruist-firmware/issues) помогает развитию продукта.
 
 Попробовать устройство: [Insight](https://cyberpunks.shop/altruist-insight)

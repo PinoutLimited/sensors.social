@@ -81,7 +81,7 @@
           <h2>{{ $t("footer.legal") }}</h2>
           <router-link to="/privacy-policy/">{{ $t("footer.privacy") }}</router-link>
           <a
-            href="https://github.com/airalab/sensors.social/blob/master/NOTICE"
+            href="https://github.com/PinoutLimited/sensors.social/blob/master/NOTICE"
             target="_blank"
             rel="noopener"
             >{{ $t("footer.licences") }}</a

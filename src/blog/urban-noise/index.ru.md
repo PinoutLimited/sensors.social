@@ -110,6 +110,6 @@ tags: ["altruist"]
 4. [American Academy of Audiology — Levels of Noise in Decibels](https://www.audiology.org/wp-content/uploads/2023/09/PR23-Poster-NoiseChart-24x36-1.pdf)
 5. [NIH — Information about Hearing, Communication, and Understanding](https://www.ncbi.nlm.nih.gov/books/NBK20366/)
 6. [CDC — About Noise-Induced Hearing Loss](https://www.cdc.gov/hearing-loss/about/)
-7. [Altruist Firmware — открытый исходный код](https://github.com/airalab/altruist-firmware)
+7. [Altruist Firmware — открытый исходный код](https://github.com/PinoutLimited/altruist-firmware)
 8. [sensors.social — Eurovision 2026 Noise Monitoring](https://www.instagram.com/p/Dacic9EDpEy/)
 9. [sensors.social — Environmental Monitoring Map](https://sensors.social/)

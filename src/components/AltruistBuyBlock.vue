@@ -17,7 +17,7 @@
         >Amazon EU</a
       >
     </p>
-    <!-- the same quiet block as on the cyberpunks.shop product cards (airalab/cyberpunks.shop#59) -->
+    <!-- the same quiet block as on the cyberpunks.shop product cards (PinoutLimited/cyberpunks.shop#59) -->
     <section class="buy-block__ai">
       <svg
         width="22"

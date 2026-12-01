@@ -465,7 +465,7 @@ and after. Verified on 2026-11-12 on two Urbans and two Insights.
 2. **Read the version.** `http://<ip>/status` shows it (`Firmware version` or
    `Firmware:`), e.g. `R-URB_2026-11`, `R-INS_2026-04.4`. The latest Stable
    release is the newest one at
-   https://github.com/airalab/altruist-firmware/releases — `v_R_2026-11` there
+   https://github.com/PinoutLimited/altruist-firmware/releases — `v_R_2026-11` there
    means `R-URB_2026-11` / `R-INS_2026-11` on the device.
 3. **Update, by the generation of the firmware on the device:**
    - **R_2026-10 and newer (Hub interface):** `GET /ota-check.json` returns
@@ -1085,7 +1085,7 @@ economically (`cps` pallet; RoSeMAN already indexes it).
 | Signature | Ed25519 over `"<sensordatavalues>,time:<unix time with the last 2 digits dropped>"` — valid within a ~100 s window; the device sends no timestamp, the provider stamps the receive time | the registry's own transaction signature by the device key |
 | Ends up in | the live feed and the provider's batch files → RoSeMAN → map | the registry only — not indexed, not shown, may fail without any effect on the map |
 
-**Stream A, step by step** [live] (`airalab/sensors-connectivity`):
+**Stream A, step by step** [live] (`PinoutLimited/sensors-connectivity`):
 1. Check the signature against `robonomics_address`, then check that the address
    is registered under its owner's subscription. Fail → drop.
 2. Every 30 s publish the latest reading of each sensor heard in the last hour
@@ -1118,7 +1118,7 @@ economically (`cps` pallet; RoSeMAN already indexes it).
 - Does not relay the live feed and has no websocket. The public instance still
   serves the Kusama-era history it indexed before 28 Sep 2026.
 
-**The map** [live] (`airalab/sensors.social`):
+**The map** [live] (`PinoutLimited/sensors.social`):
 - **Realtime** — a libp2p node in the browser subscribes to the topic above via
   `{1,2,3}.pubsub.sensors.social`, accepts messages only from known provider
   peers, and keeps what it hears in memory for the session (chart window: 1 hour).
@@ -1153,13 +1153,13 @@ still online.
 - [live] The registry already has a **device tree**: nodes with an owner, a
   parent, a meta field and a payload slot (≤ 8 KB), access rights per subtree,
   and since Oct 2026 an optional identity (an account bound 1:1 to a node).
-- [testing] A signed **envelope** per reading (`airalab/connectivity-protocol`):
+- [testing] A signed **envelope** per reading (`Robonomics/connectivity-protocol`):
   protobuf `crypto.v1.SignedEnvelope{sensor_id (32-byte public key), nonce,
   message, signature}`, signature Ed25519 over `sensor_id‖nonce‖message`;
   `message` is `core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}`
   with integer units (centi-°C, centi-%, deci-Pa, deci-µg/m³, dB, ppm). The
   Testing firmware on ESP32-C6 sends it in parallel with Stream A.
-- [testing] `airalab/connectivity-cloud` (staging) checks each envelope
+- [testing] `PinoutLimited/connectivity-cloud` (staging) checks each envelope
   (signature, ±300 s clock window, nonce replay), packs envelopes into a
   zstd-compressed protobuf batch of ≤ 8 KB and writes it into its node's payload
   (`cps.setPayload`). RoSeMAN's `cps-payload-set` handler reads those payloads,
@@ -1321,15 +1321,15 @@ https://sensors.social/support/
   https://wiki.robonomics.network/docs/altruist/
 - Webflasher (manual firmware flashing over USB-C, desktop Chrome/Edge only):
   https://webflasher.robonomics.network/
-- Source code: firmware https://github.com/airalab/altruist-firmware , map
-  https://github.com/airalab/sensors.social , hardware (KiCad, 3D, BOM)
+- Source code: firmware https://github.com/PinoutLimited/altruist-firmware , map
+  https://github.com/PinoutLimited/sensors.social , hardware (KiCad, 3D, BOM)
   https://github.com/airalab/hardware
 - Network components (Section 15): connectivity provider
-  https://github.com/airalab/sensors-connectivity , analytics service
+  https://github.com/PinoutLimited/sensors-connectivity , analytics service
   https://github.com/airalab/RoSeMAN , registry runtime
-  https://github.com/airalab/robonomics ; next generation: message format
-  https://github.com/airalab/connectivity-protocol , connectivity service
-  https://github.com/airalab/connectivity-cloud
+  https://github.com/Robonomics/robonomics ; next generation: message format
+  https://github.com/Robonomics/connectivity-protocol , connectivity service
+  https://github.com/PinoutLimited/connectivity-cloud
 - Architecture walkthrough by the Robonomics founder (background for Section 15;
   the reference part of Section 15 is checked against the code):
   https://x.com/EnsRationis/status/1894397199078810064
@@ -1544,7 +1544,7 @@ authoritative — if anything here disagrees with it, follow the prose.
     "stream_a_live": [
       "device -> HTTP POST JSON every 30 s to connectivity.robonomics.network (pool 1./2.); fields robonomics_address, owner, donated_by, device_model, GPS_lat, GPS_lon, sensordatavalues 'p1:,p2:,t:,h:,p:,nm:,na:,co2:', signature",
       "signature: Ed25519 over '<sensordatavalues>,time:<unix time without last 2 digits>' (~100 s window); provider stamps receive time",
-      "provider (airalab/sensors-connectivity) verifies signature and the owner's registration, drops the rest",
+      "provider (PinoutLimited/sensors-connectivity) verifies signature and the owner's registration, drops the rest",
       "live: latest reading per sensor every 30 s on libp2p pubsub topic airalab.lighthouse.5.robonomics.eth, JSON keyed by address, pressure in mmHg, signed by the provider (not the device)",
       "batch: JSON file {address: {model, geo, owner, donated_by, device_model, measurements[]}} pinned on IPFS (+Crust/Pinata)",
       "anchor: datalog.record(CID) on Robonomics on Polkadot from agents 4HMPh33…rm14, 4D23jon…WUmm, 4DWazwm…bHZL; chain state keeps the last 128 records per account, full history in blocks"
@@ -1570,7 +1570,7 @@ authoritative — if anything here disagrees with it, follow the prose.
     "next_generation": {
       "device_tree_live": "nodes with owner, parent, meta, payload <= 8 KB, scoped access, optional identity (since Oct 2026)",
       "envelope_testing": "protobuf crypto.v1.SignedEnvelope{sensor_id 32 B pubkey, nonce, message, signature}, Ed25519 over sensor_id||nonce||message; core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}; integer units; ESP32-C6 testing firmware sends it in parallel",
-      "ingest_testing": "airalab/connectivity-cloud on staging: signature, +-300 s, nonce replay; zstd protobuf batch <= 8 KB written with cps.setPayload; RoSeMAN cps-payload-set verifies every envelope, serves /api/v3 (ms), not on the public instance yet",
+      "ingest_testing": "PinoutLimited/connectivity-cloud on staging: signature, +-300 s, nonce replay; zstd protobuf batch <= 8 KB written with cps.setPayload; RoSeMAN cps-payload-set verifies every envelope, serves /api/v3 (ms), not on the public instance yet",
       "planned": ["sensors.social root -> connection nodes -> sensors", "connection node accepts only its subtree", "endpoint discovery from connection node meta", "IPFS CID in payload to raise the per-node ceiling", "private readings as a separate packet for the owner", "Bulletin Chain storage for batch files"]
     },
     "user_requirements": "none beyond Wi-Fi — no account, wallet, purchase or node for normal use or the public map",

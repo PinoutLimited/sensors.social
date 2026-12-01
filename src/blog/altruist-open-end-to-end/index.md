@@ -51,35 +51,35 @@ Most devices say "CE" on the box. We publish the paperwork: the signed EU declar
 
 ## Firmware: open, and it signs every reading
 
-The [firmware](https://github.com/airalab/altruist-firmware) grew out of the firmware of Sensor.Community, the citizen sensor network from Stuttgart, and it is still a fork of it. That is how open source is meant to work: we started from a project people trusted, and everything we added stays open under the same licence.
+The [firmware](https://github.com/PinoutLimited/altruist-firmware) grew out of the firmware of Sensor.Community, the citizen sensor network from Stuttgart, and it is still a fork of it. That is how open source is meant to work: we started from a project people trusted, and everything we added stays open under the same licence.
 
 ![The altruist-firmware repository: forked from the Sensor.Community firmware, GPL-3.0](./images/firmware_repo.webp)
 
-*[airalab/altruist-firmware](https://github.com/airalab/altruist-firmware), GPL-3.0.*
+*[PinoutLimited/altruist-firmware](https://github.com/PinoutLimited/altruist-firmware), GPL-3.0.*
 
 Before a reading leaves the sensor, the firmware signs it with the device's own key. The connectivity server checks that signature and turns away any reading that does not carry a valid one.
 
 ![Firmware code: the reading is signed before it is sent](./images/firmware_signing.webp)
 
-*[The signing step](https://github.com/airalab/altruist-firmware/blob/esp32/apis/robonomics_http_api.cpp#L168-L176) in the firmware.*
+*[The signing step](https://github.com/PinoutLimited/altruist-firmware/blob/esp32/apis/robonomics_http_api.cpp#L168-L176) in the firmware.*
 
-The firmware is also not tied to us. In its settings you can point the sensor at another connectivity server, at your own server, at your own InfluxDB, or keep it entirely at home with the [Home Assistant integration](https://github.com/airalab/altruist-homeassistant-integration).
+The firmware is also not tied to us. In its settings you can point the sensor at another connectivity server, at your own server, at your own InfluxDB, or keep it entirely at home with the [Home Assistant integration](https://github.com/Robonomics/altruist-homeassistant-integration).
 
 ## Connectivity: the server that receives the data
 
-[Sensors Connectivity](https://github.com/airalab/sensors-connectivity) receives the readings, checks each signature, publishes them live, packs them into batches, pins the batches to IPFS on the connectivity and RoSeMAN nodes, and writes their fingerprint to the Robonomics blockchain. It is a Python package that anyone can run, and the sensor can be pointed at any such server.
+[Sensors Connectivity](https://github.com/PinoutLimited/sensors-connectivity) receives the readings, checks each signature, publishes them live, packs them into batches, pins the batches to IPFS on the connectivity and RoSeMAN nodes, and writes their fingerprint to the Robonomics blockchain. It is a Python package that anyone can run, and the sensor can be pointed at any such server.
 
 ![The sensors-connectivity repository, AGPL-3.0](./images/connectivity_repo.webp)
 
-*[airalab/sensors-connectivity](https://github.com/airalab/sensors-connectivity), AGPL-3.0.*
+*[PinoutLimited/sensors-connectivity](https://github.com/PinoutLimited/sensors-connectivity), AGPL-3.0.*
 
 ## Robonomics: the record nobody can rewrite
 
-The fingerprint of every batch goes to [Robonomics](https://github.com/airalab/robonomics), a parachain on Polkadot. Once it is there, nobody can quietly change or delete what a sensor measured, including us. Anyone can look at the ledger in the [explorer](https://scan.robonomics.network).
+The fingerprint of every batch goes to [Robonomics](https://github.com/Robonomics/robonomics), a parachain on Polkadot. Once it is there, nobody can quietly change or delete what a sensor measured, including us. Anyone can look at the ledger in the [explorer](https://scan.robonomics.network).
 
 ![The robonomics repository, Apache-2.0](./images/robonomics_repo.webp)
 
-*[airalab/robonomics](https://github.com/airalab/robonomics), Apache-2.0.*
+*[Robonomics/robonomics](https://github.com/Robonomics/robonomics), Apache-2.0.*
 
 ## The indexer: rebuild the whole dataset yourself
 
@@ -95,7 +95,7 @@ The site you are reading this on is open too.
 
 ![The sensors.social repository, AGPL-3.0](./images/map_repo.webp)
 
-*[airalab/sensors.social](https://github.com/airalab/sensors.social), AGPL-3.0.*
+*[PinoutLimited/sensors.social](https://github.com/PinoutLimited/sensors.social), AGPL-3.0.*
 
 ## Why it matters
 

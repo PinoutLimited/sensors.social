@@ -245,5 +245,5 @@ Testing существует затем, чтобы проблемы всплы�
 которые люди уже повесили на балконе. Если что-то в новом интерфейсе читается
 неправильно, ведёт себя неожиданно или просто не нашлось там, где вы его искали, —
 это ровно тот отзыв, который нам нужен. Заводите issue в
-[github.com/airalab/altruist-firmware](https://github.com/airalab/altruist-firmware)
+[github.com/PinoutLimited/altruist-firmware](https://github.com/PinoutLimited/altruist-firmware)
 и указывайте версию и коммит из карточки Technical details.
