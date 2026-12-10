@@ -75,6 +75,7 @@
       <p v-for="(hint, hintIndex) in scaleHints" :key="hintIndex" class="chart-scale-hint">
         {{ hint }}
       </p>
+      <p v-if="bandHint" class="chart-scale-hint">{{ bandHint }}</p>
       <p v-if="unitsettings[activeLegendKey]?.scaleNote" class="chart-scale-hint">
         {{
           unitsettings[activeLegendKey].scaleNote[locale] ||
@@ -454,6 +455,17 @@ const trimYAxes = (chartInstance, units) => {
     removable[index].remove(false);
   }
 };
+
+// Day, week and month draw bucket means with a min-max band (utils/chart/buckets.js); say so under the chart.
+const BUCKET_LABEL_KEYS = {
+  day: "chart.bucket5m",
+  week: "chart.bucket30m",
+  month: "chart.bucket2h",
+};
+const bandHint = computed(() => {
+  const key = BUCKET_LABEL_KEYS[mapState.timelineMode.value];
+  return key ? tr("chart.bandHint", { interval: tr(key) }) : "";
+});
 
 const scaleHints = computed(() => {
   const hints = [];

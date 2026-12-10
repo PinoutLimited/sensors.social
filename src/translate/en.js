@@ -82,6 +82,11 @@ export default {
   "chart.scaleBreak": "below {value} {unit}",
   "chart.scaleCompressed":
     "The top band is a compressed scale above {value} {unit}, so the peak stays visible and the rest of the day stays readable. Numbers on the peak are the real values.",
+  "chart.bandHint":
+    "The line is the mean of every {interval}; the grey band spans the lowest and highest reading in each of them, so a short spike stays visible. Realtime shows every reading.",
+  "chart.bucket5m": "5 minutes",
+  "chart.bucket30m": "30 minutes",
+  "chart.bucket2h": "2 hours",
   "showlocation": "Show my location",
   "locationloading": "Trying to get your location",
   "geolocationdefault": "Geolocation is set default data",
