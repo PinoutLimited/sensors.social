@@ -259,8 +259,8 @@ Common to both models:
 - PM2.5 / PM10 dust (SDS011 sensor, µg/m³)
 - Temperature, humidity, atmospheric pressure (BME280)
 - Noise level (ICS43434 microphone, dB) — unique for its class
-- In the box: sensor module, USB-C to USB-C cable (3 m), wall mount,
-  double-sided tape ×2, user manual.
+- In the box: sensor module, USB-C to USB-C charging & data cable (3 m),
+  wall mount, double-sided tape ×2, user manual.
 - Enclosure: 3D-printed PLA with a face on the front; the print files are open,
   so a replacement or a second case can be printed (Section 14, "The Urban
   enclosure").
@@ -275,8 +275,8 @@ Common to both models:
   next screen; on the **Graphs** screen `UP`/`DOWN` switch between graphs (long
   press changes screen); `SET` long press — sleep. Reset combos are listed in
   Section 11, "Maintenance and resets".
-- In the box: sensor module with e-ink display, USB-C to USB-C cable (1 m),
-  SD card, mini screwdriver, 2 plastic screws, user manual.
+- In the box: sensor module with e-ink display, USB-C to USB-C charging &
+  data cable (1 m), SD card, mini screwdriver, 2 plastic screws, user manual.
 
 ## 10. Setup: guide the user through these steps
 
