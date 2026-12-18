@@ -804,7 +804,7 @@ export default {
   "setup.specs.box": "In the box",
   "setup.specs.climate": "temperature (°C/°F), humidity (%), pressure (hPa)",
   "setup.specs.noise": "noise (dB)",
-  "setup.specs.urbanBox": "Sensor module, USB-C to USB-C cable (3 m), wall mount, double-sided tape (×2), external antenna, user manual",
+  "setup.specs.urbanBox": "Sensor module, USB-C to USB-C cable (3 m), wall mount, double-sided tape (×2), user manual",
   "setup.specs.insightBox": "Sensor module with e-ink display, USB-C to USB-C cable (1 m), SD card, mini screwdriver, 2 plastic screws, user manual",
   "setup.help.title": "Stuck on a step?",
   "setup.help.text": "Ask our AI assistant or write to support.",
