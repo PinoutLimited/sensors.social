@@ -38,6 +38,7 @@ export default {
   "contentrules.reportTitle": "Reports and moderation",
   "contentrules.report1": "Anyone can report a profile or a single photo with the Report button under it, on the map or in the app. In the app you can also hide a profile, or everything from its owner, on your phone at once.",
   "contentrules.report2": "Moderators review every report within 24 hours. Content that breaks these rules is removed from the map and the app; owners who break them again can no longer show a profile.",
+  "contentrules.report3": "If we hide a photo, a marker picture or a whole profile, its owner sees in the sensors.social app what was hidden and why.",
   "contentrules.contact": "Questions and reports by email:",
   "sensorpopup.profileReport": "Report",
   "sensorpopup.profileReportTitle": "What is wrong?",
