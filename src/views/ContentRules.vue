@@ -27,6 +27,7 @@
           <li>{{ $t("contentrules.forbidden3") }}</li>
           <li>{{ $t("contentrules.forbidden4") }}</li>
           <li>{{ $t("contentrules.forbidden5") }}</li>
+          <li>{{ $t("contentrules.forbidden6") }}</li>
         </ul>
       </section>
 

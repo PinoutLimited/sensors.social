@@ -34,6 +34,7 @@ export default {
   "contentrules.forbidden3": "Ads, spam and links to sell something.",
   "contentrules.forbidden4": "Personal information: faces, house numbers, car plates, names or contacts of other people.",
   "contentrules.forbidden5": "Anything illegal or that you have no right to publish.",
+  "contentrules.forbidden6": "Marker pictures: no logos of other companies, no conformity marks (CE, FCC and the like), no personal information, no links or phone numbers in the picture.",
   "contentrules.reportTitle": "Reports and moderation",
   "contentrules.report1": "Anyone can report a profile or a single photo with the Report button under it, on the map or in the app. In the app you can also hide a profile, or everything from its owner, on your phone at once.",
   "contentrules.report2": "Moderators review every report within 24 hours. Content that breaks these rules is removed from the map and the app; owners who break them again can no longer show a profile.",
