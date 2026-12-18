@@ -9,7 +9,7 @@ any other LLM) — not an article for a human to read.
 **How it reached you:** a human scanned a QR code printed on an Altruist device
 or its packaging and sent you this file, or a link to it — or a developer gave it
 to you to get at the network's data or run their own RoSeMAN (Section 19).
-**Version:** 1.18 · **updated:** 2026-12-01 · **canonical page:**
+**Version:** 1.19 · **updated:** 2026-12-18 · **canonical page:**
 https://sensors.social/altruist-setup/
 **User's language:** unknown — detect it from their message and reply in it.
 
@@ -259,8 +259,8 @@ Common to both models:
 - PM2.5 / PM10 dust (SDS011 sensor, µg/m³)
 - Temperature, humidity, atmospheric pressure (BME280)
 - Noise level (ICS43434 microphone, dB) — unique for its class
-- In the box: sensor module, USB-A→USB-C cable, wall mount, double-sided
-  tape ×2, external antenna, user manual.
+- In the box: sensor module, USB-C to USB-C charging & data cable (3 m),
+  wall mount, double-sided tape ×2, user manual.
 - Enclosure: 3D-printed PLA with a face on the front; the print files are open,
   so a replacement or a second case can be printed (Section 14, "The Urban
   enclosure").
@@ -275,7 +275,8 @@ Common to both models:
   next screen; on the **Graphs** screen `UP`/`DOWN` switch between graphs (long
   press changes screen); `SET` long press — sleep. Reset combos are listed in
   Section 11, "Maintenance and resets".
-- In the box: sensor module with e-ink display, USB-A→USB-C cable, user manual.
+- In the box: sensor module with e-ink display, USB-C to USB-C charging &
+  data cable (1 m), SD card, mini screwdriver, 2 plastic screws, user manual.
 
 ## 10. Setup: guide the user through these steps
 
@@ -1676,7 +1677,7 @@ authoritative — if anything here disagrees with it, follow the prose.
     }
   },
   "urban_enclosure": {"material": "PLA, 3D-printed; 0.2 mm layer; most parts need no supports", "emotions": ["Smile", "Enjoy", "Deadly"], "other_3mf_variants": ["Minimal (no antenna)", "No Face"], "makerworld": {"smile": "https://makerworld.com/en/models/1218175-altruist-smile-environmental-monitoring-sensor", "enjoy": "https://makerworld.com/en/models/1218283-altruist-enjoy-environmental-monitoring-sensor", "deadly": "https://makerworld.com/en/models/1218232-altruist-deadly-environmental-monitoring-sensor", "profile": "https://makerworld.com/en/@Robonomics_3D/"}, "sources": "github.com/PinoutLimited/hardware, 3D Models/Altruist Urban/Enclosure_v1: 3MF (Bambu Lab), STL, CAD (FreeCAD)", "weather_hood": "ASA, https://makerworld.com/en/models/3418273-weather-protection-hood-for-altruist-urban", "ready_case": "https://cyberpunks.shop/altruist-urban-enclosure — full enclosure kit without electronics; never quote price or stock"},
-  "guide_version": "1.18",
+  "guide_version": "1.19",
   "guide_updated": "2026-11-18"
 }
 ```
