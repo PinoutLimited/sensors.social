@@ -99,6 +99,7 @@ import { getPeriodBounds } from "@/utils/date";
 import { applyReadableScale, formatScaleValue } from "@/utils/chart/readableScale";
 import { bucketize, bucketMsFor } from "@/utils/chart/buckets";
 import { canonicalMeasurementId, measurementValue } from "@/measurements/aliases";
+import { pressureForDisplay } from "@/measurements/pressure";
 import { sensorIdsEqual } from "@/utils/sensorId";
 import { HUMID_RH, correctForHumidity, pickKappa } from "@/utils/humidityCorrection";
 
@@ -1156,7 +1157,8 @@ function buildSeriesArray(log, legendKey) {
         }
 
         const seriesEntry = seriesCollection.get(paramId);
-        const numericValue = Number(measurementValue(rawId, paramValue));
+        const shown = measurementValue(rawId, paramValue);
+        const numericValue = Number(paramId === "pressure" ? pressureForDisplay(shown) : shown);
 
         if (
           gapThresholdMs &&

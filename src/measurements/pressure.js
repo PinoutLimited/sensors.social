@@ -1,6 +1,15 @@
 import { toFixed } from "./tools";
 import { pressureToMmHg } from "@/utils/pressureMmHg";
 
+// Readings are normalised to mmHg where they arrive (utils/pressureMmHg.js); shown in hPa (Sergei, 21.12.2026).
+const MMHG_TO_HPA = 1.3332236842;
+
+/** A stored reading (mmHg, or Pa from older paths) as shown: hPa. */
+export function pressureForDisplay(v) {
+  const mmHg = Number(pressureToMmHg(v));
+  return Number.isFinite(mmHg) ? mmHg * MMHG_TO_HPA : v;
+}
+
 export default {
   label: "Pr",
   name: {
@@ -16,11 +25,11 @@ export default {
     en: "Pressure",
     ru: "Давление",
   },
-  unit: "mmHg",
+  unit: "hPa",
 
   zones: [
     {
-      valueMax: 747,
+      valueMax: 996, // 747 mmHg
       color: "var(--measure-bluegreen)",
       label: {
         en: "Very low",
@@ -28,7 +37,7 @@ export default {
       },
     },
     {
-      valueMax: 767,
+      valueMax: 1023, // 767 mmHg
       color: "var(--measure-green)",
       label: {
         en: "Normal",
@@ -36,7 +45,7 @@ export default {
       },
     },
     {
-      valueMax: 775,
+      valueMax: 1033, // 775 mmHg
       color: "var(--measure-yellow)",
       label: {
         en: "High",
@@ -52,22 +61,22 @@ export default {
     },
   ],
   calculate: function (v) {
-    return toFixed(pressureToMmHg(v));
+    return toFixed(pressureForDisplay(v));
   },
 
   description: [
     {
       tag: "p",
       text: {
-        en: "Atmospheric pressure is the weight of the air column pressing on the Earth’s surface, expressed here in millimetres of mercury (mmHg). The long-term mean at sea level is ≈ 760 mmHg. Barometric swings reflect weather systems: falling pressure often precedes clouds and storms, while rising pressure brings clear, calm conditions. Sudden changes can affect well-being, causing headaches, dizziness or fluctuations in blood pressure in sensitive people.",
-        ru: "Атмосферное давление — это вес столба воздуха, давящий на поверхность Земли; измеряется в миллиметрах ртутного столба (мм рт. ст.). Среднее значение на уровне моря ≈ 760 мм рт. ст. Перепады барометра связаны с погодными фронтами: понижение чаще предвещает облачность и осадки, повышение — ясную и тихую погоду. Резкие колебания могут сказываться на самочувствии метеочувствительных людей: вызывать головные боли, головокружение, перепады артериального давления.",
+        en: "Atmospheric pressure is the weight of the air column pressing on the Earth’s surface, expressed here in hectopascals (hPa). The long-term mean at sea level is ≈ 1013 hPa. Barometric swings reflect weather systems: falling pressure often precedes clouds and storms, while rising pressure brings clear, calm conditions. Sudden changes can affect well-being, causing headaches, dizziness or fluctuations in blood pressure in sensitive people.",
+        ru: "Атмосферное давление — это вес столба воздуха, давящий на поверхность Земли; здесь в гектопаскалях (гПа). Среднее значение на уровне моря ≈ 1013 гПа. Перепады барометра связаны с погодными фронтами: понижение чаще предвещает облачность и осадки, повышение — ясную и тихую погоду. Резкие колебания могут сказываться на самочувствии метеочувствительных людей: вызывать головные боли, головокружение, перепады артериального давления.",
       },
     },
     {
       tag: "subtitle",
       text: {
-        en: "If pressure drops below 750 mmHg, consider the following advice:",
-        ru: "При понижении давления ниже 750 мм рт. ст. воспользуйтесь следующими рекомендациями:",
+        en: "If pressure drops below 1000 hPa, consider the following advice:",
+        ru: "При понижении давления ниже 1000 гПа воспользуйтесь следующими рекомендациями:",
       },
     },
     {
@@ -92,8 +101,8 @@ export default {
     {
       tag: "subtitle",
       text: {
-        en: "If pressure rises above 770 mmHg, take these measures:",
-        ru: "При повышении давления выше 770 мм рт. ст. примите следующие меры:",
+        en: "If pressure rises above 1027 hPa, take these measures:",
+        ru: "При повышении давления выше 1027 гПа примите следующие меры:",
       },
     },
     {
