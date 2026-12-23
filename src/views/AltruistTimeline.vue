@@ -176,7 +176,7 @@
         <p>
           {{
             $t(
-              "Soon, we will launch on Indiegogo, and then we want to make the Altruist sensor available worldwide through online platforms like Amazon, as well as on regional distributor websites. Altruist is already available at cyberpunks.shop."
+              "In 2025 we ran a crowdfunding campaign on Indiegogo, and its backers have already received their Altruists. Now we want to make the Altruist sensor available worldwide through online platforms like Amazon, as well as on regional distributor websites. Altruist is already available at cyberpunks.shop."
             )
           }}
         </p>
