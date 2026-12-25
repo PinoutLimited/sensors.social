@@ -19,6 +19,7 @@
       if (!localStorage.getItem("matomoOptOut")) {
         // Initialize _paq BEFORE loading matomo.js
         window._paq = window._paq || [];
+        window._paq.push(["disableCookies"]);
         window._paq.push(["setTrackerUrl", "https://matomo.robonomics.network/matomo.php"]);
         window._paq.push(["setSiteId", "5"]);
         window._paq.push(["enableLinkTracking"]);
