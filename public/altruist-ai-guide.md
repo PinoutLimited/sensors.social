@@ -274,7 +274,8 @@ Common to both models:
 - PM2.5 / PM10 dust (SDS011 sensor, µg/m³)
 - Temperature, humidity, atmospheric pressure (BME280)
 - Noise level (ICS43434 microphone, dB) — unique for its class
-- Size and weight: 125 × 49 × 164 mm, 214 g.
+- Size: 127 × 50 × 160 mm with the antenna, without the wall mount. Weight
+  about 214 g.
 - In the box: sensor module, USB-C to USB-C cable 3 m, PLA wall mount, 2 screws
   and wall plugs, 2 adhesive pads, user manual. No external antenna.
 - Enclosure: 3D-printed PLA with a face on the front; the print files are open,
@@ -295,7 +296,8 @@ Common to both models:
   next screen; on the **Graphs** screen `UP`/`DOWN` switch between graphs (long
   press changes screen); `SET` long press — sleep. Reset combos are listed in
   Section 11, "Maintenance and resets".
-- Size and weight (Insight Desk): 95 × 11 × 81 mm, 75 g.
+- Size: 95 × 11 × 81 mm for the sensor body, without the Desk stand and the CO2
+  cap. Weight about 75 g.
 - In the box: Insight Desk comes assembled on its stand, with a USB-C to USB-C
   cable 1 m, 2 back screws and a screwdriver. Insight Wall comes with a wall
   frame, a right-angle USB-C to USB-C cable 1 m and 2 adhesive strips. Both have
