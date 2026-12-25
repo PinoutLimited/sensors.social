@@ -3,7 +3,7 @@
     :pageTitle="$t('8 Years of Altruism - Altruist Timeline')"
     :pageDescription="
       $t(
-        'At the end of July 2025, a team of open source developers working on a smart home device ecosystem will present their first product in a planned line of smart home devices for the year — a consumer device called “Altruist”.'
+        'At the end of July 2025, a team of open source developers working on a smart home device ecosystem presented their first product in a planned line of smart home devices — a consumer device called “Altruist”.'
       )
     "
     pageImage="/og-altruist-timeline.webp"
@@ -16,7 +16,7 @@
         <p class="pagetext-subtitle">
           {{
             $t(
-              "At the end of July 2025, a team of open source developers working on a smart home device ecosystem will present their first product in a planned line of smart home devices for the year — a consumer device called “Altruist”."
+              "At the end of July 2025, a team of open source developers working on a smart home device ecosystem presented their first product in a planned line of smart home devices — a consumer device called “Altruist”."
             )
           }}
         </p>
@@ -165,7 +165,7 @@
         <p>
           {{
             $t(
-              "This took us three years, about seven design iterations — ordering PCB manufacturing from Chinese factories, assembling cases, and testing in real conditions. As a result, by mid-2025, the two-module Altruist air quality sensor is ready for sale on online platforms."
+              "This took us three years, about seven design iterations — ordering PCB manufacturing from Chinese factories, assembling cases, and testing in real conditions. Altruist has been on sale since September 2026."
             )
           }}
         </p>
@@ -176,7 +176,7 @@
         <p>
           {{
             $t(
-              "Soon, we will launch on Indiegogo, and then we want to make the Altruist sensor available worldwide through online platforms like Amazon, as well as on regional distributor websites. Check the “devices” section at robonomics.network, select “Altruist”, and purchase it in the way that is most convenient for you."
+              "In 2025 we ran a crowdfunding campaign on Indiegogo, and its backers have already received their Altruists. Now we want to make the Altruist sensor available worldwide through online platforms like Amazon, as well as on regional distributor websites. Altruist is already available at cyberpunks.shop."
             )
           }}
         </p>
