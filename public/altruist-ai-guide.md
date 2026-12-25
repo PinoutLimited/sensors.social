@@ -265,8 +265,9 @@ Common to both models:
   ~10 minutes (Section 15).
 - App: **sensors.social** for iPhone (App Store) and Android (Google Play):
   the user's sensors and the map on the phone.
-- Warranty: 24 months in the EU and EEA. Returns and everything else: the
-  product page.
+- Warranty: 24 months in the EU and EEA, 12 months elsewhere. 14-day right of
+  withdrawal for EU/EEA customers; return shipping for faulty products is at
+  our cost. Everything else: the shop's Terms and the product page.
 - Some configurations also support a radiation sensor (RadSens, counts per
   minute) — if the user's device shows radiation readings, that is expected.
 
