@@ -295,10 +295,11 @@ Common to both models:
   next screen; on the **Graphs** screen `UP`/`DOWN` switch between graphs (long
   press changes screen); `SET` long press — sleep. Reset combos are listed in
   Section 11, "Maintenance and resets".
-- Size and weight: 95 × 11 × 81 mm, 75 g.
-- In the box: sensor assembled on its stand, USB-C to USB-C cable 1 m, 2 back
-  screws and a screwdriver, microSD card (already inside the device), user
-  manual.
+- Size and weight (Insight Desk): 95 × 11 × 81 mm, 75 g.
+- In the box: Insight Desk comes assembled on its stand, with a USB-C to USB-C
+  cable 1 m, 2 back screws and a screwdriver. Insight Wall comes with a wall
+  frame, a right-angle USB-C to USB-C cable 1 m and 2 adhesive strips. Both have
+  a microSD card and a user manual.
 
 ## 10. Setup: guide the user through these steps
 
