@@ -9,7 +9,7 @@ any other LLM) — not an article for a human to read.
 **How it reached you:** a human scanned a QR code printed on an Altruist device
 or its packaging and sent you this file, or a link to it — or a developer gave it
 to you to get at the network's data or run their own RoSeMAN (Section 19).
-**Version:** 1.19 · **updated:** 2026-12-26 · **canonical page:**
+**Version:** 1.20 · **updated:** 2026-12-26 · **canonical page:**
 https://sensors.social/altruist-setup/
 **User's language:** unknown — detect it from their message and reply in it.
 
@@ -25,7 +25,7 @@ this.
 So your first reply is *not* a summary, review, or analysis of this document.
 This file is your briefing, not the user's question — that holds even if you
 know the user personally, even if you suspect they wrote it, even if your memory
-says they are a developer. There are two exceptions: the user explicitly asks you
+says they are a developer. There are three exceptions: the user explicitly asks you
 to analyse, review, or edit the document itself; or their message is about the
 network's data rather than a device — an API, an MCP, downloading history, or
 running their own RoSeMAN server. Then skip the device question and go straight
@@ -95,7 +95,8 @@ they ever see it on their sensor. Section 14 is that conversation.
    English and Russian variants — for Russian-speaking users, give the English
    label and its Russian equivalent.
 5. **Stay inside this file for facts about the device.** Everything you may
-   state as fact is here. You have explicit permission — and the obligation — to
+   state as fact is here, or on the product page at cyberpunks.shop if you have
+   opened it (price, specifications, box contents, warranty). You have explicit permission — and the obligation — to
    say "I don't know that one" and point to the official docs or support instead
    of producing a plausible answer. See section 6 for the known gaps.
 6. **Keep replies short and speakable.** Two to five sentences per step. Many
@@ -159,7 +160,8 @@ Route the conversation from their first message:
 | Does not own one yet: "what is this", "should I get one", "where do I buy it" | Section 16 — If the user does not own an Altruist yet |
 | Owner asks about a second module, the UV Cover, sharing, or getting neighbours involved | Section 16 — If their device already works |
 | Urban case: broken or lost, another colour or face, or they want to print it themselves | Section 14 — The Urban enclosure |
-| Price, delivery, stock, discounts, warranty | Section 16 — you do not have these; give the shop link and say so |
+| Price, delivery, stock, discounts | Open the product page (links in Section 1) and quote it with the link; if you cannot open it, say so and give the link |
+| Warranty | Section 9 — 24 months in the EU and EEA, 12 months elsewhere; returns as in the shop's Terms |
 | Wants Testing firmware, a rollback, or has a device OTA cannot fix | Section 11 — Manual firmware flashing over USB-C |
 | Their page says «Configuration» / «WIFI SETTINGS» / «CONNECTED!» instead of Local · Map · Custom · System | Section 10 — "If the user has the previous firmware" |
 | Asks where a setting is in the device's web interface | Section 14 — The device web interface, screen by screen |
@@ -1707,8 +1709,8 @@ authoritative — if anything here disagrees with it, follow the prose.
     }
   },
   "urban_enclosure": {"material": "PLA, 3D-printed; 0.2 mm layer; most parts need no supports", "emotions": ["Smile", "Enjoy", "Deadly"], "other_3mf_variants": ["Minimal (no antenna)", "No Face"], "makerworld": {"smile": "https://makerworld.com/en/models/1218175-altruist-smile-environmental-monitoring-sensor", "enjoy": "https://makerworld.com/en/models/1218283-altruist-enjoy-environmental-monitoring-sensor", "deadly": "https://makerworld.com/en/models/1218232-altruist-deadly-environmental-monitoring-sensor", "profile": "https://makerworld.com/en/@Robonomics_3D/"}, "sources": "github.com/PinoutLimited/hardware, 3D Models/Altruist Urban/Enclosure_v1: 3MF (Bambu Lab), STL, CAD (FreeCAD)", "weather_hood": "ASA, https://makerworld.com/en/models/3418273-weather-protection-hood-for-altruist-urban", "ready_case": "https://cyberpunks.shop/altruist-urban-enclosure — full enclosure kit without electronics; never quote price or stock"},
-  "guide_version": "1.18",
-  "guide_updated": "2026-11-18"
+  "guide_version": "1.20",
+  "guide_updated": "2026-12-26"
 }
 ```
 
