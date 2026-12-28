@@ -53,22 +53,6 @@ Day 2 had **lower peaks but 4× longer duration**. Nighttime temperature inversi
 
 ---
 
-## Total exposure per city
-
-Hours spent above the **WHO 24-hour coarse-dust limit (45 µg/m³)** across the 53-hour event:
-
-| City      | Hours above WHO limit  |
-| --------- | ---------------------- |
-| Episkopi  | **42 h**               |
-| Paphos    | 35 h                   |
-| Kollossi  | 33 h                   |
-| Famagusta | 32 h _(last to clear)_ |
-| Limassol  | 31 h                   |
-| Pissouri  | 29 h                   |
-| Nicosia   | 25 h                   |
-
----
-
 ## Indoor vs outdoor — a natural experiment
 
 Several Altruist sensors in the network are installed inside apartments. During the storm peak this produced a striking side-by-side comparison:
@@ -108,8 +92,6 @@ Four hours later: baseline restored across the city. Occasional local spikes (co
 | Limassol  | 12 – 41 (most under 30) | 🟢                  |
 | Famagusta | 61                      | 🟡 the last holdout |
 
-- Safe for outdoor sports everywhere except Famagusta.
-- Fresh air is back — open your windows.
 - The island is breathing again.
 
 ---
