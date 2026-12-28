@@ -70,7 +70,7 @@ This is also how the network now automatically classifies which sensors are indo
 
 ![Limassol outdoor sensors — 09:18–10:18 UTC, 04 April 2026](./images/limassol-clearing.png)
 
-By the morning of 04 April the signal across Limassol's outdoor sensors (indoor devices filtered out) is dropping fast. Most readings already back under the WHO line, a handful of sensors still elevated as the tail of the storm moves east.
+By the morning of 04 April the signal across Limassol's outdoor sensors (indoor devices filtered out) is dropping fast. Most readings were already falling back to pre-storm levels, a handful of sensors still elevated as the tail of the storm moves east.
 
 ![Limassol — last four hours, 12:21–16:21 UTC, 04 April 2026](./images/limassol-last-4h.png)
 
