@@ -821,7 +821,7 @@ export default {
   "service.data": "Data collection",
   "service.dataShort": "Data",
   "service.dataAbout": "Receives readings from the sensors.",
-  "service.dataNow": "Servers sending data: {active} of {total}",
+  "service.dataNow": "Connectivity nodes sending data: {active} of {total}",
   "service.latestEntry": "latest entry {ago}",
   "service.database": "Map database",
   "service.databaseShort": "Map",

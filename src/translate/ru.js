@@ -834,7 +834,7 @@ export default {
   "service.data": "Сбор данных",
   "service.dataShort": "Данные",
   "service.dataAbout": "Принимает показания датчиков.",
-  "service.dataNow": "Серверы передают данные: {active} из {total}",
+  "service.dataNow": "Узлы подключения передают данные: {active} из {total}",
   "service.latestEntry": "последняя запись {ago}",
   "service.database": "База карты",
   "service.databaseShort": "Карта",
