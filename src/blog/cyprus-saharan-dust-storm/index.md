@@ -4,7 +4,7 @@ date: 2026-04-04
 published: true
 abstract: "April 2–4, 2026. 53 hours of Saharan dust across Cyprus, tracked by 26 citizen-owned Altruist sensors. Every measurement recorded on Kusama via Robonomics. Here is what the network saw — from the first hour to the last."
 cover_image: "./images/cover.png"
-tags: ["case-study", "dust-storm", "cyprus", "robonomics", "polkadot", "altruist"]
+tags: ["case-study", "dust-storm", "cyprus", "robonomics", "kusama", "altruist"]
 ---
 
 ![Full 52-hour timeline of the storm across 7 Cypriot cities](./images/cover.png)
@@ -51,8 +51,6 @@ Then things got more interesting.
 
 Day 2 had **lower peaks but 4× longer duration**. Nighttime temperature inversions — cold ground, warmer layer above — trapped airborne dust within the breathing zone instead of letting it disperse upward.
 
-**Health takeaway:** the real risk in a dust event isn't the peak number, it's the number of hours spent above safe thresholds. By that measure, Day 2 was far more harmful than Day 1.
-
 ---
 
 ## Total exposure per city
@@ -68,8 +66,6 @@ Hours spent above the **WHO 24-hour coarse-dust limit (45 µg/m³)** across the 
 | Limassol  | 31 h                   |
 | Pissouri  | 29 h                   |
 | Nicosia   | 25 h                   |
-
-**West coast: 35–42 hours of unhealthy air. East coast: got it later, cleared faster.**
 
 ---
 
