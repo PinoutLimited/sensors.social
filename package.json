@@ -81,7 +81,7 @@
     "@prerenderer/rollup-plugin": "^0.3.12",
     "@release-it/conventional-changelog": "^10.0.1",
     "@rushstack/eslint-patch": "^1.1.4",
-    "@vitejs/plugin-vue": "^4.6.2",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vue/eslint-config-prettier": "^7.0.0",
     "eslint": "^8.22.0",
     "eslint-plugin-vue": "^9.3.0",
@@ -91,6 +91,6 @@
     "ttf2woff": "^3.0.0",
     "ttf2woff2": "^8.0.1",
     "unplugin-vue-markdown": "^30.0.0",
-    "vite": "^4.5.14"
+    "vite": "^8.4.1"
   }
 }
