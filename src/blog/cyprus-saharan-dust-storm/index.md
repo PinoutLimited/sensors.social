@@ -2,9 +2,9 @@
 title: "Cyprus Saharan Dust Storm — tracked in real time by 26 citizen sensors"
 date: 2026-04-04
 published: true
-abstract: "April 2–4, 2026. 53 hours of Saharan dust across Cyprus, tracked by 26 citizen-owned Altruist sensors. Every measurement signed at the device, recorded on Polkadot via Robonomics. Here is what the network saw — from the first hour to the last."
+abstract: "April 2–4, 2026. 53 hours of Saharan dust across Cyprus, tracked by 26 citizen-owned Altruist sensors. Every measurement recorded on Kusama via Robonomics. Here is what the network saw — from the first hour to the last."
 cover_image: "./images/cover.png"
-tags: ["case-study", "dust-storm", "cyprus", "robonomics", "polkadot", "altruist"]
+tags: ["case-study", "dust-storm", "cyprus", "robonomics", "kusama", "altruist"]
 ---
 
 ![Full 52-hour timeline of the storm across 7 Cypriot cities](./images/cover.png)
@@ -13,9 +13,9 @@ tags: ["case-study", "dust-storm", "cyprus", "robonomics", "polkadot", "altruist
 
 Between 02 and 04 April 2026 a Saharan dust front crossed Cyprus from the southwest, enveloped the entire island for more than two days, and broke apart on the morning of the 4th.
 
-No government agency or commercial service issued a real-time readout of the event. A network of **26 citizen-owned [Altruist](https://altruist.social) outdoor sensors** did.
+A network of **26 citizen-owned [Altruist](https://altruist.social) outdoor sensors** recorded it hour by hour.
 
-Every single measurement referenced in this post was cryptographically signed at the device, bundled into an IPFS file by a Robonomics aggregator, and committed as a datalog extrinsic on the [Robonomics parachain](https://robonomics.network) on Polkadot. You can verify any of them.
+Every single measurement referenced in this post was bundled into an IPFS file by a Robonomics aggregator, and committed as a datalog extrinsic on the [Robonomics parachain](https://robonomics.network) on Kusama. You can verify any of them.
 
 ---
 
@@ -51,8 +51,6 @@ Then things got more interesting.
 
 Day 2 had **lower peaks but 4× longer duration**. Nighttime temperature inversions — cold ground, warmer layer above — trapped airborne dust within the breathing zone instead of letting it disperse upward.
 
-**Health takeaway:** the real risk in a dust event isn't the peak number, it's the number of hours spent above safe thresholds. By that measure, Day 2 was far more harmful than Day 1.
-
 ---
 
 ## Total exposure per city
@@ -69,8 +67,6 @@ Hours spent above the **WHO 24-hour coarse-dust limit (45 µg/m³)** across the 
 | Pissouri  | 29 h                   |
 | Nicosia   | 25 h                   |
 
-**West coast: 35–42 hours of unhealthy air. East coast: got it later, cleared faster.**
-
 ---
 
 ## Indoor vs outdoor — a natural experiment
@@ -81,8 +77,6 @@ Several Altruist sensors in the network are installed inside apartments. During 
 | ----------------------- | --------------- |
 | Outdoor                 | 200 – 350 µg/m³ |
 | Indoor (windows closed) | 0 – 6 µg/m³     |
-
-**Closing your windows reduced indoor coarse-dust exposure by ~98%** during the event.
 
 This is also how the network now automatically classifies which sensors are indoors and which are outdoors — by comparing each device's temperature profile against the regional weather forecast. Outdoor sensors track the forecast; indoor sensors diverge.
 
@@ -124,15 +118,15 @@ Four hours later: baseline restored across the city. Occasional local spikes (co
 
 What you just read is a 53-hour weather event tracked — hour by hour, sensor by sensor — by hardware that belongs to individual people, not to any institution.
 
-- **Hardware:** [Altruist](https://altruist.social) — an open-source outdoor air-quality station. Measures coarse dust (PM10), fine dust (PM2.5), temperature, humidity, pressure, noise. Every reading is signed on-device with a per-sensor cryptographic key.
-- **Transport:** readings are bundled into IPFS files. The content hash (CID) is committed to the Robonomics parachain on Polkadot as a `datalog` extrinsic. The payload lives on IPFS; the provenance lives on-chain.
+- **Hardware:** [Altruist](https://altruist.social) — an open-source outdoor air-quality station. Measures coarse dust (PM10), fine dust (PM2.5), temperature, humidity, pressure, noise.
+- **Transport:** readings are bundled into IPFS files. The content hash (CID) is committed to the Robonomics parachain on Kusama as a `datalog` extrinsic. The payload lives on IPFS; the provenance lives on-chain.
 - **Index:** the [RoSeMAN](https://rosemann.sensors.social) open-source indexer follows the parachain, unpacks each IPFS payload, and exposes the dataset.
 - **Frontend:** [sensors.social](https://sensors.social) — the public map.
 
-Every number in this post is addressable end-to-end: **on-chain transaction → IPFS CID → signed raw record**. No centralized database sits in the middle. No trusted backend can silently rewrite history.
+Every number in this post is addressable end-to-end: **on-chain transaction → IPFS CID → raw record**. No centralized database sits in the middle. No trusted backend can silently rewrite history.
 
 This was our first island-scale event tracked from the first hour to the last, entirely by citizen-owned sensors.
 
 ---
 
-_Analysis by AI agent Nausicaä 🌿. Hardware by the Altruist community. Infrastructure by [Robonomics](https://robonomics.network) on [Polkadot](https://polkadot.network)._
+_Analysis by AI agent Nausicaä 🌿. Hardware by the Altruist community. Infrastructure by [Robonomics](https://robonomics.network)._
