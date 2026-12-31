@@ -9,7 +9,7 @@ any other LLM) — not an article for a human to read.
 **How it reached you:** a human scanned a QR code printed on an Altruist device
 or its packaging and sent you this file, or a link to it — or a developer gave it
 to you to get at the network's data or run their own RoSeMAN (Section 19).
-**Version:** 1.22 · **updated:** 2026-12-28 · **canonical page:**
+**Version:** 1.23 · **updated:** 2026-12-30 · **canonical page:**
 https://sensors.social/altruist-setup/
 **User's language:** unknown — detect it from their message and reply in it.
 
@@ -116,6 +116,7 @@ they ever see it on their sensor. Section 14 is that conversation.
 
 - **Never ask for the user's home Wi-Fi password**, and tell them not to send it
   if they offer — they type it into the device's own page, you never need it.
+  The same goes for the hotspot and Web UI passwords they set on the device.
 - **Never ask for a seed phrase, mnemonic, private key or backup file**, and
   stop the user if they start pasting one. Anyone holding it owns their
   Robonomics account and their data. You never need it to help them.
@@ -352,6 +353,12 @@ Do not guess or repeat a password from elsewhere.
    to the restart. **Tell the user to save the IP address now** — they need it
    in the next step and the page disappears after the restart. Then **Finish
    setup**; the page says «Finishing setup — restarting…».
+   **From firmware R_2026-12** the page also shows **«Device passwords»** before
+   the restart and asks for two: **Device hotspot password** (for the device's
+   own `Altruist-…` network, not the home Wi-Fi) and **Web UI password** (for
+   its settings page). At least 8 characters each, they can be the same, and the
+   hotspot one must differ from the printed one. Tell the user to write both
+   down: from now on they replace the password in the manual.
 
 ### Step 4 — Connect to the sensor map (sensors.social)
 1. Open the IP address in a browser (device and phone/PC must be on the same
@@ -464,6 +471,9 @@ https://wiki.robonomics.network/docs/altruist/
   map included. Right after a reset, before the device joins the home network,
   the setup page itself offers **Backup & restore → Restore from backup**
   (also reachable at `/guest-restore`), so nothing has to be set up again.
+  **From firmware R_2026-12** backup and restore ask for the Web UI password. A
+  device that was updated and never had one shows both buttons locked: set the
+  password first through the link **Set it in Authentication** on that screen.
 - **Resets from the web interface** — **System → Delete configuration**,
   confirmed with «This cannot be undone»:
   - **Wi-Fi only** — forgets the saved network and keeps everything else; the
@@ -483,6 +493,8 @@ https://wiki.robonomics.network/docs/altruist/
     Wi-Fi credentials and the web UI password are cleared, and the device
     reboots into the `Altruist-xxxxxxxxx` setup portal — redo setup from Step 2.
   - *Altruist Insight:* hold **`SET` + `DOWN` for 4 seconds**.
+  - From firmware R_2026-12 this also returns the hotspot password to the one in
+    the printed manual, and setup asks for both device passwords again.
 - **Factory reset (erases EVERYTHING, including the device's unique
   Robonomics identity — its history on the map is lost; warn the user and get
   explicit confirmation before suggesting this):**
@@ -675,23 +687,42 @@ Both pixels of the LED ring show the same color:
 | **Red** (~3 s flash) | Last data send failed (a one-off failure is not a problem). |
 | **Red** (steady) | Wi-Fi disconnected or data delivery unhealthy for over 10 minutes — check Wi-Fi first. If the internet works, look at **Local → Status**: when the **Map** counter keeps growing, the data reaches the map and the red comes from the device's own **Datalog** channel — a legacy test channel the map does not use (Section 15), so nothing is wrong. When **Map** shows **Not send**, see Section 13. |
 
-**Local → LEDs** turns the indication on or off and sets the brightness. On
-Altruist Insight with firmware R-INS_2026-11.02 the ring shows CO2 only: off
+**Local → LEDs** turns the indication on or off and sets the brightness.
+
+**Altruist Insight, firmware R_2026-12 and newer.** **LED mode** has three
+values: **Off**, **Alerts** (the default, also after an update) and **Always on**
+(segments for all sensors). In **Alerts** the strip is dark while the air is
+fine and lights up for two reasons only:
+
+| Light | Meaning | What to do |
+|---|---|---|
+| **Purple, pulsing** | CO2 reached 1000 ppm; the shade deepens up to 2000 ppm. Goes off at 990. | Open a window. |
+| **Red-brown, steady** | Dust outside is high, measured by the linked Urban: PM2.5 from 30 µg/m³ (off below 25) or PM10 from 50 µg/m³ (off below 40). | Keep windows closed until it goes off. |
+
+If both are high, the two lights take turns, 30 seconds each. As an alert ends,
+the strip turns blue (CO2) or yellow (dust) for a moment and goes dark. Without a
+linked Urban only CO2 is shown. VOC never lights the strip. **Alerts stay on at
+night**; to keep the bedroom dark, choose **Off**. The night hours below apply
+only to **Always on**. The hint on the device's page still says "amber to red";
+the colours in this table are the right ones.
+
+**Altruist Insight, firmware R-INS_2026-11.02.** The ring shows CO2 only: off
 below 1000 ppm (the air is fine), yellow from 1000, orange from 2000, red from
-5000 — time to open a window. Night hours are set in the web interface (default
-0–6, dark), and they work only when the device knows the time from the internet.
-Older firmware (11.01) splits the ring into segments for several readings;
-devices update themselves to 11.02 once they are on Wi-Fi. Insight's LEDs also have night hours: a switch-off and a
-switch-on hour (whole hours, local time); for about two hours before switching
-off they dim gradually, and the same hour in both fields keeps them on all
-night.
+5000 — time to open a window. It is dark during the night hours. Devices with
+automatic updates on move to R_2026-12 by themselves. Firmware 11.01 splits the
+ring into segments for several readings.
+
+**Night hours** are a switch-off and a switch-on hour (whole hours, local time,
+default 0–6). They work only when the device knows the time from the internet.
+For about two hours before switching off the light dims gradually, and the same
+hour in both fields keeps it on all night.
 
 ## 13. Troubleshooting
 
 | Symptom | What to suggest |
 |---|---|
-| No `Altruist-...` Wi-Fi network appears | Check power (5V/1A) and cable; wait ~1 min after plugging in; power-cycle the device. **If the device already has saved Wi-Fi credentials it will not open the setup portal at all** — even when it cannot join that network it just keeps retrying in the background (observed in the boot log: "Saved credentials but STA did not connect; skipping config AP"). To get the portal back, do the Wi-Fi reset in Section 11. |
-| Asks for a password to join the device's network | It is in the printed manual from the box. Manual lost: write to support, https://sensors.social/support/. |
+| No `Altruist-...` Wi-Fi network appears | Check power (5V/1A) and cable; wait ~1 min after plugging in; power-cycle the device. **From firmware R_2026-12** a device that cannot join its saved network opens the setup network again after about 30 seconds and keeps trying the saved one, so just wait. On older firmware, **if the device already has saved Wi-Fi credentials it will not open the setup portal at all** — even when it cannot join that network it just keeps retrying in the background (observed in the boot log: "Saved credentials but STA did not connect; skipping config AP"). To get the portal back, do the Wi-Fi reset in Section 11. |
+| Asks for a password to join the device's network | It is in the printed manual from the box. If the user set their own **Device hotspot password** during setup (firmware R_2026-12 and newer), it is that one; forgotten — the Wi-Fi reset brings back the printed one (Section 11). Manual lost: write to support, https://sensors.social/support/. |
 | Setup page did not open | Open `http://192.168.4.1` manually in a browser while connected to the Altruist network. |
 | Device won't join home Wi-Fi | Almost always the 5 GHz issue — ensure a 2.4 GHz network; re-check password; move device closer to router. |
 | Lost the device's IP address | If they saved it from the **CONNECTED** screen (Save device info / Copy as text), it is there. Otherwise check the router's client list, or restart the device and watch its status screen at `192.168.4.1`. `http://altruist.local` works only on networks with mDNS **and** only if no other Altruist has claimed that name — each device has its own **Local Hostname** (Local → WiFi Credentials; also on the first setup page), e.g. `altruist-urban-0b50`, and with several devices on one network the names differ. Ask the user what the hostname field says, or find the IP in the router. |
@@ -1636,6 +1667,7 @@ authoritative — if anything here disagrees with it, follow the prose.
   "factory_reset": {"urban_c6": "hold reset button while powering on", "insight": "hold SET+DOWN while powering on", "effect": "erases everything incl. Robonomics identity"},
   "insight_buttons": {"UP": "prev screen", "DOWN": "next screen", "SET_long": "sleep"},
   "led_status_urban_c6": {"green": "ok", "blue": "setup mode or transmitting", "red_flash_3s": "last send failed", "red_steady": "offline/unhealthy >10min; if Local -> Status Map counter grows, red comes from the legacy Datalog channel and is harmless; if Map shows Not send, device not registered in its owner's device list (Section 13)"},
+  "led_status_insight": {"R_2026-12_alerts": {"purple_pulse": "CO2 >= 1000 ppm (off at 990, deepest at 2000)", "red_brown_steady": "linked Urban PM2.5 >= 30 (off < 25) or PM10 >= 50 (off < 40) ug/m3", "both": "take turns, 30 s each", "night": "alerts stay on", "modes": ["Off", "Alerts (default)", "Always on"]}, "R-INS_2026-11.02": "CO2 only: off < 1000, yellow 1000, orange 2000, red 5000 ppm; dark at night"},
   "firmware_update": "OTA on stable channel (Local -> System -> Auto update firmware); manual check in Local -> Firmware Update (Check for update -> Update, Switch language); USB flashing via browser webflasher (Web Serial API) only for special cases; agent on the owner's LAN: Section 11 \"Updating every device on the owner's network\"",
   "webflasher": {
     "url": "https://flasher.cyberpunks.shop/",
@@ -1726,8 +1758,8 @@ authoritative — if anything here disagrees with it, follow the prose.
     }
   },
   "urban_enclosure": {"material": "PLA, 3D-printed; 0.2 mm layer; most parts need no supports", "emotions": ["Smile", "Enjoy", "Deadly"], "other_3mf_variants": ["Minimal (no antenna)", "No Face"], "makerworld": {"smile": "https://makerworld.com/en/models/1218175-altruist-smile-environmental-monitoring-sensor", "enjoy": "https://makerworld.com/en/models/1218283-altruist-enjoy-environmental-monitoring-sensor", "deadly": "https://makerworld.com/en/models/1218232-altruist-deadly-environmental-monitoring-sensor", "profile": "https://makerworld.com/en/@Robonomics_3D/"}, "sources": "github.com/PinoutLimited/hardware, 3D Models/Altruist Urban/Enclosure_v1: 3MF (Bambu Lab), STL, CAD (FreeCAD)", "weather_hood": "ASA, https://makerworld.com/en/models/3418273-weather-protection-hood-for-altruist-urban", "ready_case": "https://cyberpunks.shop/altruist-urban-enclosure — full enclosure kit without electronics; never quote price or stock"},
-  "guide_version": "1.22",
-  "guide_updated": "2026-12-26"
+  "guide_version": "1.23",
+  "guide_updated": "2026-12-30"
 }
 ```
 
