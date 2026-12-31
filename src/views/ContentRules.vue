@@ -27,6 +27,7 @@
           <li>{{ $t("contentrules.forbidden3") }}</li>
           <li>{{ $t("contentrules.forbidden4") }}</li>
           <li>{{ $t("contentrules.forbidden5") }}</li>
+          <li>{{ $t("contentrules.forbidden6") }}</li>
         </ul>
       </section>
 
@@ -34,6 +35,7 @@
         <h2>{{ $t("contentrules.reportTitle") }}</h2>
         <p>{{ $t("contentrules.report1") }}</p>
         <p>{{ $t("contentrules.report2") }}</p>
+        <p>{{ $t("contentrules.report3") }}</p>
         <p>
           {{ $t("contentrules.contact") }}
           <a :href="`mailto:${REPORT_EMAIL}`">{{ REPORT_EMAIL }}</a>
