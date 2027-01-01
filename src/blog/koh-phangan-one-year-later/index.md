@@ -5,7 +5,7 @@ published: true
 locale: "en"
 cover_image: ./images/cover.png
 description: "A year ago we tried to build a citizen sensor network on a remote island in two days. It is still running. Here is its entire archive — five months, 1,199 pollution episodes that daily averages erase completely, and a dry season that looks nothing like the rest of the year."
-abstract: "The experiment was simple: five people, under $1,000 of open hardware, one day to install and a second day to read the data. A year later the network on Koh Phangan is still reporting. Its background air is some of the cleanest we measure anywhere — and hidden inside that clean background are 1,199 intense, minutes-long burning episodes that no daily average would ever show you."
+abstract: "The experiment was simple: five people, under $1,000 of open hardware, one day to install and a second day to read the data. A year later the network on Koh Phangan is still reporting. Its background air is clean — and hidden inside that clean background are 1,199 intense, minutes-long burning episodes that no daily average would ever show you."
 tags: ["case-study", "koh-phangan", "citizen-network", "air-quality"]
 ---
 
@@ -67,7 +67,7 @@ Across the whole archive the network's median coarse dust (PM10) sits at **5.7 �
 
 ![Five months of coarse dust over Koh Phangan against the WHO guideline, with daily rainfall](./images/background.png)
 
-The gap between the dotted line and the green trace is the finding. By particulate matter, Koh Phangan is among the cleanest places our network measures anywhere in the world.
+The gap between the dotted line and the green trace is the finding. Measured by coarse dust, the island's typical day stays far below the WHO 24-hour guideline.
 
 The monsoon does part of the work. 399 mm of rain fell over the archive, and on days with 5 mm or more the daily median drops by about a third against dry days. The wet season here is not merely humid, it is actively washing the air.
 
