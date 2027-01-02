@@ -1,6 +1,17 @@
 const iconroute = "/sensors/";
 
+// Sensors whose data reaches us over a Meshtastic LoRa mesh: our own neutral mesh glyph, no Meshtastic logo (Sergei, 28.12).
+// Meshtastic LLC's terms for showing it: link to meshtastic.org, the trademark line, no hint of partnership.
+const meshtastic = {
+  kind: "mesh",
+  icon: iconroute + "mesh-node.png",
+  poweredBy: "Meshtastic Powered",
+  link: "https://meshtastic.org/",
+};
+
 export default {
+  // Urban 1051DB010DC4 over LoRa: sha256("lora-1051DB010DC4")
+  "56035a41c6c881c80e25f74f3df5f8c9bd94bd4bc2498a492b3b4402156e9526": meshtastic,
   "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c": {
     icon: iconroute + "ekovoz.png",
     link: "http://ekovoz.ru/",
@@ -58,5 +69,17 @@ export default {
   "4FfcLUpH2ADwAuaWZFULiTs7Ap6BKv2Cwg1MZcymnUk9iHk4": {
     icon: iconroute + "smash-academy.jpg",
     link: "https://www.instagram.com/smashpadeltennis",
+  },
+  // Réunion: rundata.re shows this sensor on https://rundata.re/air with our ODbL credit and asked
+  // for a link back (Sergei via Grace, 22.12.2026). Text link only: no licence is given for their logo.
+  "4Ghf4cUSe1Z4wp5FJyBHiL5SshFYwfgAcqDeRDRtyL6h2Mfo": {
+    project: {
+      name: "rundata.re",
+      link: "https://rundata.re/air",
+      note: {
+        en: "open data for Réunion. This sensor's readings are shown on rundata.re/air next to the official Atmo Réunion stations.",
+        ru: "открытые данные Реюньона. Показания этого датчика выводятся на rundata.re/air рядом с официальными станциями Atmo Réunion.",
+      },
+    },
   },
 };

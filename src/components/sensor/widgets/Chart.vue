@@ -52,7 +52,12 @@
         </div>
       </div>
 
-      <div v-if="humidityNote" class="chart-humidity-note" role="status">
+      <div
+        v-if="humidityNote"
+        class="chart-humidity-note"
+        :class="{ 'chart-humidity-note--collapsed': !humidityNoteOpen }"
+        role="status"
+      >
         <svg class="chart-humidity-note__icon" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="11" x2="12" y2="17"></line>
@@ -61,9 +66,20 @@
         <div>
           <p>
             <b>{{ $t("chart.humidityLead", { rh: humidityNote.maxRh }) }}</b>
-            {{ $t(humidityCorrectionOn ? "chart.humidityOnText" : "chart.humidityOffText") }}
+            <template v-if="humidityNoteOpen">
+              {{ $t(humidityCorrectionOn ? "chart.humidityOnText" : "chart.humidityOffText") }}
+            </template>
+            <button
+              type="button"
+              class="chart-humidity-note__link"
+              :aria-expanded="humidityNoteOpen"
+              @click="humidityNoteOpen = !humidityNoteOpen"
+            >
+              {{ $t(humidityNoteOpen ? "chart.humidityLess" : "chart.humidityMore") }}
+            </button>
           </p>
           <button
+            v-if="humidityNoteOpen"
             type="button"
             class="chart-humidity-note__link"
             @click="setHumidityCorrection(!humidityCorrectionOn)"
@@ -90,18 +106,20 @@ import { ref, watch, computed, nextTick, onMounted, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import Highcharts from "highcharts";
 import stockInit from "highcharts/modules/stock";
+import moreInit from "highcharts/highcharts-more";
 import { Chart } from "highcharts-vue";
 import unitsettings from "../../../measurements";
 import { MEASUREMENT_GROUPS, MEASUREMENT_GROUP_LOOKUP } from "../../../measurements/groups";
-import { settings } from "@config";
 import { useMap } from "@/composables/useMap";
 import { getPeriodBounds } from "@/utils/date";
 import { applyReadableScale, formatScaleValue } from "@/utils/chart/readableScale";
+import { bucketize, bucketMsFor } from "@/utils/chart/buckets";
 import { canonicalMeasurementId, measurementValue } from "@/measurements/aliases";
 import { sensorIdsEqual } from "@/utils/sensorId";
 import { HUMID_RH, correctForHumidity, pickKappa } from "@/utils/humidityCorrection";
 
 stockInit(Highcharts);
+moreInit(Highcharts);
 
 Highcharts.setOptions({
   accessibility: { enabled: false },
@@ -165,6 +183,20 @@ const chartSeries = ref([]);
 const yScalesByUnit = ref(new Map());
 // Set when the dust chart covers a humid period: { maxRh }. Shows the raw / corrected switch.
 const humidityNote = ref(null);
+// The note is read once: open the first time a visitor sees it, folded to its first line after
+// that (Sergei, 28.12). The Corrected / Raw switch above the chart stays the way to change view.
+const HUMIDITY_NOTE_SEEN = "humidityNoteSeen";
+const humidityNoteOpen = ref(false);
+watch(humidityNote, (note) => {
+  if (!note) return;
+  try {
+    if (localStorage.getItem(HUMIDITY_NOTE_SEEN)) return;
+    localStorage.setItem(HUMIDITY_NOTE_SEEN, "1");
+  } catch {
+    return;
+  }
+  humidityNoteOpen.value = true;
+});
 // Default of the switch: true = corrected for humidity, false = raw readings. Sergei, 13.11.2026:
 // in humid periods the chart opens corrected; raw readings are one tap away and stay in storage.
 const HUMIDITY_CORRECTION_DEFAULT = true;
@@ -523,6 +555,22 @@ const readingNearSpike = (point) => {
   return { y: direct, x };
 }
 
+// The bucket's lowest and highest reading behind a point of the mean line.
+const bucketRange = (point) => {
+  const source = point.point || point;
+  const range = source.series?.userOptions?.rangeData;
+  if (!range?.length || source.x == null) return null;
+  let lo = 0;
+  let hi = range.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (range[mid][0] === source.x) return range[mid][1] === null ? null : range[mid];
+    if (range[mid][0] < source.x) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return null;
+}
+
 // Конфигурация тултипа
 const tooltipConfig = computed(() => ({
   shared: true,
@@ -538,12 +586,16 @@ const tooltipConfig = computed(() => ({
       { y: -Infinity, x: this.x }
     );
     const xStr = new Date(header.x ?? this.x).toLocaleString();
-    const lines = rows.map(
-      ({ point, reading }) =>
-        `<span style="color:${point.color}">●</span> ${
-          point.series.userOptions.fullLabel || point.series.name
-        }: <b>${Number(reading.y).toFixed(2)}</b>`
-    );
+    const lines = rows.map(({ point, reading }) => {
+      const range = bucketRange(point);
+      const spread =
+        range && range[2] - range[1] > 0.005
+          ? ` <span style="opacity:0.7">(${Number(range[1]).toFixed(1)}–${Number(range[2]).toFixed(1)})</span>`
+          : "";
+      return `<span style="color:${point.color}">●</span> ${
+        point.series.userOptions.fullLabel || point.series.name
+      }: <b>${Number(reading.y).toFixed(2)}</b>${spread}`;
+    });
     let html = `<b>${xStr}</b><br/>${lines.join("<br/>")}`;
     if (tooltipContext.showGeo && typeof tooltipContext.addressFn === "function") {
       const addr = tooltipContext.addressFn(this.x);
@@ -676,9 +728,43 @@ const presentSeries = (log, legendKey) => {
     units,
     scales,
     series: painted.flatMap((item) => {
-      const outline = spikeOutlineSeries(item, scales.get(item.unit || ""));
-      return outline ? [outline, item] : [item];
+      const scale = scales.get(item.unit || "");
+      const outline = spikeOutlineSeries(item, scale);
+      const band = rangeBandSeries(item, scale);
+      return [band, outline, item].filter(Boolean);
     }),
+  };
+}
+
+// Faint band from the lowest to the highest reading of each bucket, under the mean line.
+const rangeBandSeries = (item, scale) => {
+  if (!item.rangeData?.length) return null;
+  const top = scale ? scale.toDisplay(scale.max) : null;
+  const toAxis = (value) => {
+    if (value === null || !scale) return value;
+    return Math.min(scale.toDisplay(value), top);
+  };
+  return {
+    id: `${item.id}__range`,
+    type: "areasplinerange",
+    name: "",
+    unit: item.unit,
+    yAxis: item.yAxis,
+    linkedTo: item.id,
+    color: "#8a8f98",
+    fillColor: "rgba(138, 143, 152, 0.2)",
+    lineWidth: 0,
+    lineColor: "transparent",
+    zones: [],
+    zIndex: 0,
+    enableMouseTracking: false,
+    showInLegend: false,
+    showInNavigator: false,
+    marker: { enabled: false },
+    dataLabels: { enabled: false },
+    dataGrouping: { enabled: false },
+    states: { inactive: { opacity: 1 }, hover: { enabled: false } },
+    data: item.rangeData.map(([x, lo, hi]) => [x, toAxis(lo), toAxis(hi)]),
   };
 }
 
@@ -1126,87 +1212,6 @@ function buildSeriesArray(log, legendKey) {
       new Map(data.map(([timestamp, value]) => [timestamp, value])).entries()
     ).sort((a, b) => a[0] - b[0]);
 
-    // Умная фильтрация для Week и Month
-    const timelineMode = mapState.timelineMode.value;
-
-    // Дополнительная оптимизация для очень больших данных (отключена - вызывает ошибку Highcharts #18)
-    // if (dataPoints.length > 10000) {
-    //   // Для очень больших данных используем более агрессивную фильтрацию
-    //   const step = Math.ceil(dataPoints.length / 5000);
-    //   dataPoints = dataPoints.filter((_, index) => index % step === 0);
-    // }
-
-    if (timelineMode === "week" || timelineMode === "month") {
-      // УМНОЕ ОГРАНИЧЕНИЕ ТОЧЕК ДЛЯ WEEK И MONTH ГРАФИКОВ
-      // =================================================
-      // Для длительных периодов (неделя/месяц) применяем умное ограничение точек:
-      //
-      // 1. Находим экстремумы (больше/меньше 70% от среднего)
-      // 2. Ограничиваем общее количество точек до 3000
-      // 3. Остальное заполняем регулярными точками:
-      //    - Week: каждые 3 часа
-      //    - Month: каждые 8 часов
-      //
-      // Это позволяет:
-      // - Сохранить все важные пики и впадины
-      // - Значительно улучшить производительность
-      // - Показать общую тенденцию через регулярные точки
-
-      const MAX_POINTS = 3000;
-      const importantPoints = new Set();
-
-      // 1. Добавляем первую и последнюю точки (приоритет)
-      if (dataPoints.length > 0) {
-        importantPoints.add(0);
-        importantPoints.add(dataPoints.length - 1);
-      }
-
-      // 2. Находим экстремумы (больше/меньше 70% от среднего)
-      const values = dataPoints.map(([timestamp, value]) => value);
-      const avgValue = values.reduce((sum, val) => sum + val, 0) / values.length;
-      const threshold = avgValue * 0.7; // 70% от среднего
-
-      dataPoints.forEach(([timestamp, value], index) => {
-        if (Math.abs(value - avgValue) > threshold) {
-          importantPoints.add(index);
-        }
-      });
-
-      // 3. Добавляем регулярные точки
-      dataPoints.forEach(([timestamp, value], index) => {
-        const time = new Date(timestamp);
-        const hours = time.getHours();
-
-        if (timelineMode === "week") {
-          // Week: каждые 3 часа (0, 3, 6, 9, 12, 15, 18, 21)
-          if (hours % 3 === 0) {
-            importantPoints.add(index);
-          }
-        } else if (timelineMode === "month") {
-          // Month: каждые 8 часов (0, 8, 16)
-          if (hours % 8 === 0) {
-            importantPoints.add(index);
-          }
-        }
-      });
-
-      // 4. Если точек все еще много, добавляем равномерно распределенные
-      if (importantPoints.size > MAX_POINTS) {
-        const step = Math.floor(dataPoints.length / MAX_POINTS);
-        for (let i = 0; i < dataPoints.length; i += step) {
-          importantPoints.add(i);
-        }
-      }
-
-      // 5. Фильтруем данные, сохраняя важные точки
-      dataPoints = dataPoints.filter((_, index) => importantPoints.has(index));
-    } else {
-      // Для дня: стандартная фильтрация
-      if (dataPoints.length > settings.SERIES_MAX_VISIBLE) {
-        dataPoints = dataPoints.filter((_, index) => index % 2 === 0);
-      }
-    }
-
     // В realtime режиме добавляем виртуальную точку в начале для правильного отображения
     if (isRealtime.value && dataPoints.length) {
       const lastTimestamp = dataPoints[dataPoints.length - 1][0];
@@ -1214,37 +1219,6 @@ function buildSeriesArray(log, legendKey) {
 
       if (dataPoints[0][0] > timelineStart) {
         dataPoints = [[timelineStart, dataPoints[0][1]], ...dataPoints];
-      }
-    }
-
-    // Определяем dataGrouping в зависимости от количества данных и периода
-    let dataGroupingConfig;
-    if (isRealtime.value) {
-      dataGroupingConfig = { enabled: false };
-    } else {
-      const timelineMode = mapState.timelineMode.value;
-
-      // Для Week и Month отключаем dataGrouping чтобы сохранить все пики
-      if (timelineMode === "week" || timelineMode === "month") {
-        // Отключаем группировку для сохранения всех деталей и пиков
-        dataGroupingConfig = { enabled: false };
-      } else {
-        // Для дня: стандартная группировка
-        if (dataPoints.length > settings.SERIES_MAX_VISIBLE) {
-          dataGroupingConfig = {
-            enabled: true,
-            approximation: "high",
-            units: [
-              ["minute", [5]],
-              ["hour", [1]],
-            ],
-          };
-        } else {
-          dataGroupingConfig = {
-            enabled: true,
-            units: [["minute", [5]]],
-          };
-        }
       }
     }
 
@@ -1262,6 +1236,17 @@ function buildSeriesArray(log, legendKey) {
       periodEndMs,
       humidityCorrectionOn.value
     );
+  }
+
+  // Day, week, month: the mean of equal time buckets is the line, the bucket's min-max is a band.
+  // Done after the humidity correction, which matches raw readings by timestamp.
+  const bucketMs = isRealtime.value ? 0 : bucketMsFor(mapState.timelineMode.value);
+  if (bucketMs) {
+    for (const item of processedSeries) {
+      const { line, range } = bucketize(item.data, bucketMs, gapThresholdMs);
+      item.data = line;
+      item.rangeData = range;
+    }
   }
 
   // Сортируем серии по имени и кэшируем результат
@@ -1711,6 +1696,20 @@ onMounted(async () => {
 
 .chart-humidity-note b {
   font-weight: 700;
+}
+
+.chart-humidity-note--collapsed {
+  padding: 8px 12px;
+  background: transparent;
+}
+
+.chart-humidity-note--collapsed p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.chart-humidity-note p .chart-humidity-note__link {
+  margin-left: 6px;
 }
 
 .chart-humidity-note__icon {

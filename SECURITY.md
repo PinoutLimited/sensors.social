@@ -13,5 +13,5 @@ updated until it is fixed.
 ## Scope
 
 This repository covers the sensors.social web application. Issues in the data
-backend belong to [RoSeMAN](https://github.com/airalab/RoSeMAN), and issues in
+backend belong to [RoSeMAN](https://github.com/PinoutLimited/RoSeMAN), and issues in
 the device firmware to [altruist-firmware](https://github.com/PinoutLimited/altruist-firmware).

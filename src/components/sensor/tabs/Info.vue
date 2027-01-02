@@ -41,6 +41,23 @@
       </div>
     </div>
 
+    <div class="infoline flexline" v-if="meshLink">
+      <div class="infoline-title">{{ t("sensorpopup.infosensornetwork") }}:</div>
+      <div class="infoline-info">
+        <span class="info-name">
+          <a :href="meshLink" rel="noopener" target="_blank">Meshtastic® LoRa</a>
+          <small>Meshtastic® is a registered trademark of Meshtastic LLC.</small>
+        </span>
+      </div>
+    </div>
+
+    <div class="infoline flexline" v-if="project">
+      <div class="infoline-title">{{ t("sensorpopup.infosensorproject") }}:</div>
+      <div class="infoline-info">
+        <a :href="project.link" rel="noopener" target="_blank">{{ project.name }}</a>
+      </div>
+    </div>
+
     <div class="infoline flexline" v-if="metaUserLink">
       <div class="infoline-title">{{ t("sensorpopup.infosensorowner") }}:</div>
       <div class="infoline-info">
@@ -90,13 +107,18 @@ const mapInfo = computed(() => {
   };
 });
 
-const metaUserLink = computed(() => {
-  if (!props.sensorId) return "";
-  return sensorPin(props.sensorId)?.link || "";
-});
+const pin = computed(() => (props.sensorId ? sensorPin(props.sensorId) : null));
+
+// Meshtastic carries the data; it does not own or run the sensor, so it is not shown as the owner
+const meshLink = computed(() => (pin.value?.kind === "mesh" ? pin.value.link : ""));
+
+const metaUserLink = computed(() => (pin.value?.kind === "mesh" ? "" : pin.value?.link || ""));
+
+// A local community project that shows this sensor's data on its own site (credited by name, no logo)
+const project = computed(() => (pin.value?.project?.link ? pin.value.project : null));
 
 // A pinned sensor may name who runs it (a government agency); the bare link otherwise
-const metaUserLabel = computed(() => sensorPin(props.sensorId)?.owner || metaUserLink.value);
+const metaUserLabel = computed(() => pin.value?.owner || metaUserLink.value);
 
 function getMapLink(lat, lon, label = "Sensor") {
   const ua = navigator.userAgent || "";
