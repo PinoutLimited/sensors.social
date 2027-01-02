@@ -696,7 +696,13 @@ function isFreshMapMarkersRecord(record) {
 
 async function readMapMarkersDataFromIdb(unit, isoDate) {
   try {
-    return await IDBgetByKey(SENSORS_IDB_DB, MAP_MARKERS_DATA_STORE, mapMarkersDataId(unit, isoDate));
+    const record = await IDBgetByKey(
+      SENSORS_IDB_DB,
+      MAP_MARKERS_DATA_STORE,
+      mapMarkersDataId(unit, isoDate)
+    );
+    // Until January 2027 a failed request was stored as an empty record, so an empty one is asked for again.
+    return record?.values && Object.keys(record.values).length > 0 ? record : null;
   } catch {
     return null;
   }
@@ -713,7 +719,7 @@ async function writeMapMarkersDataToIdb(record) {
 
 /**
  * Single maxdata entry: memory → IDB → network.
- * Any network response is always persisted to mapMarkersData IDB + memory cache.
+ * A network response is persisted to mapMarkersData IDB + memory cache; a failed request is not.
  */
 export async function ensureMaxDataRecord(unit, isoDate = dayISO(), requestedEnd = null) {
   const u = String(unit || "").toLowerCase();
@@ -805,7 +811,11 @@ export async function ensureMaxDataRecord(unit, isoDate = dayISO(), requestedEnd
   }
 
   const fetchPromise = (async () => {
-    const values = (await REMOTE_PROVIDER.maxValuesForPeriod(fetchStart, fetchEnd, u)) || {};
+    const values = await REMOTE_PROVIDER.maxValuesForPeriod(fetchStart, fetchEnd, u);
+    if (!values) {
+      const known = mem?.isoDate === isoDate ? mem.values : idbRecord?.values;
+      return { values: known || {}, start: fetchStart, end: fetchEnd, source: "failed" };
+    }
     const record = {
       id: mapMarkersDataId(u, isoDate),
       unit: u,
@@ -927,7 +937,10 @@ export async function getMaxData(start, end, unit, sensors, isoDate = dayISO()) 
 
   const isToday = isoDate === dayISO();
   const requestedEnd = isToday ? Math.floor(Number(end) || Date.now() / 1000) : dayBoundsUnix(isoDate).end;
-  const { values } = await ensureMaxDataRecord(unit, isoDate, requestedEnd);
+  const { values, source } = await ensureMaxDataRecord(unit, isoDate, requestedEnd);
+
+  // Leave the sensors without this unit, so the next update asks for it again.
+  if (source === "failed" && Object.keys(values).length === 0) return [...sensors];
 
   return applyMaxValuesToSensors(sensors, unit, values);
 }
@@ -954,7 +967,8 @@ async function loadMarkersListRaw(start, end, isoDate, timelineMode = "day") {
     // IDB unavailable — fall through to network.
   }
 
-  if (Array.isArray(cached?.sensors)) {
+  // Until January 2027 a failed request was stored as an empty list, so an empty one is asked for again.
+  if (Array.isArray(cached?.sensors) && cached.sensors.length > 0) {
     const coversWindow =
       Number(cached.start) <= reqStart && Number(cached.end) >= reqEnd;
     if (coversWindow || (isToday && isFreshMapMarkersRecord(cached))) {
@@ -962,7 +976,8 @@ async function loadMarkersListRaw(start, end, isoDate, timelineMode = "day") {
     }
   }
 
-  const sensors = (await REMOTE_PROVIDER.getSensorsForPeriod(reqStart, reqEnd)) || [];
+  const sensors = await REMOTE_PROVIDER.getSensorsForPeriod(reqStart, reqEnd);
+  if (!sensors) return cached?.sensors || [];
   await writeMapMarkersDataToIdb({
     id: cacheId,
     isoDate,

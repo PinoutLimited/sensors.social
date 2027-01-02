@@ -1,5 +1,5 @@
 import { settings } from "@config";
-import { fetchJson } from "@/utils/utils";
+import { fetchJson, fetchJsonRetrying } from "@/utils/utils";
 
 class Provider {
   constructor(url) {
@@ -45,6 +45,7 @@ class Provider {
     }
   }
 
+  /** null = the request failed, {} = it worked and there are no values: the caller stores only the second. */
   async maxValuesForPeriod(start, end, type) {
     try {
       const result = await fetchJson(
@@ -53,7 +54,7 @@ class Provider {
       );
       return result?.result || {};
     } catch {
-      return {};
+      return null;
     }
   }
 
@@ -92,15 +93,16 @@ class Provider {
     }
   }
 
+  /** null = the request failed, [] = it worked and there are no sensors: the caller stores only the second. */
   async getSensorsForPeriod(start, end) {
     try {
-      const result = await fetchJson(
+      const result = await fetchJsonRetrying(
         `${settings.REMOTE_PROVIDER}api/v2/sensor/markers/${start}/${end}`,
         { cache: "no-store" }
       );
       return result?.result || [];
     } catch {
-      return [];
+      return null;
     }
   }
 
