@@ -43,7 +43,7 @@ No wall box nearby? Insight Wall slides into its bracket, and the bracket also h
 
 ![Insight Wall sliding into its wall bracket](./images/mount.webp)
 
-True CO2 from a photoacoustic NDIR sensor, plus a VOC index, temperature, humidity and pressure. Your data goes where you choose, through three apps: the web app built into the device, Home Assistant, and sensors.social, the open map of the air. Sharing on the map is off until you turn it on. MQTT and an API are there for your own integrations.
+True CO2 from a photoacoustic NDIR sensor, plus a VOC index, temperature, humidity and pressure. Your data goes where you choose, through three apps: the web app built into the device, Home Assistant, and sensors.social, the open map of the air. Sharing on the map is on by default; you can switch it off in the settings. MQTT and an API are there for your own integrations.
 
 Like every Altruist, Insight Wall is open-source hardware and firmware. It costs €90, with a 2-year warranty in the EU.
 
