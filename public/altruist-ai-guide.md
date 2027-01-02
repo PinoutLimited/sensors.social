@@ -1250,7 +1250,7 @@ still online.
 - [live] The registry already has a **device tree**: nodes with an owner, a
   parent, a meta field and a payload slot (≤ 8 KB), access rights per subtree,
   and since Oct 2026 an optional identity (an account bound 1:1 to a node).
-- [live] A signed **envelope** per reading (`airalab/connectivity-protocol`):
+- [live] A signed **envelope** per reading (`Robonomics/connectivity-protocol`):
   protobuf `crypto.v1.SignedEnvelope{sensor_id (32-byte public key), nonce,
   message, signature}`, signature Ed25519 over `sensor_id‖nonce‖message`;
   `message` is `core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}`
