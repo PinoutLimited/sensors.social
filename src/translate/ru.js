@@ -861,6 +861,8 @@ export default {
   "ai.copy": "Скопировать промпт",
   "ai.copied": "Промпт скопирован",
   "ai.forAi": "Эту страницу читает ИИ-ассистент?",
+  "ai.skillNote": "Пользуетесь Claude? Установите гайд один раз как скил:",
+  "ai.skill": "altruist-skill.zip",
   "ai.guide": "Открыть полный гайд в Markdown",
   "ai.prompt": "Ты мой ассистент по настройке устройства Altruist. Прочитай это руководство, следуй его инструкциям и помоги мне на моём языке: {url}",
   "ai.productPageTitle": "Спросите свой ИИ об {name} — sensors.social",

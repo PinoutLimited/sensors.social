@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "vite --host",
+    "prebuild": "node scripts/build-ai-skill.mjs",
     "build": "vite build",
     "autotranslate": "node src/scripts/translate.js",
     "autotranslate:md": "node src/scripts/translate-md.js",

@@ -848,6 +848,8 @@ export default {
   "ai.copy": "Copy the prompt",
   "ai.copied": "Prompt copied",
   "ai.forAi": "AI assistant reading this page?",
+  "ai.skillNote": "Use Claude? Install the guide once as a skill:",
+  "ai.skill": "altruist-skill.zip",
   "ai.guide": "Open the full guide in Markdown",
   "ai.prompt": "You are my Altruist device setup assistant. Read this guide, follow its instructions and help me in my language: {url}",
   "ai.productPageTitle": "Ask your AI about {name} — sensors.social",

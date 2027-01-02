@@ -30,6 +30,10 @@
           {{ $t("ai.forAi") }}
           <a :href="GUIDE_URL">{{ $t("ai.guide") }}</a>
         </p>
+        <p class="ai-note">
+          {{ $t("ai.skillNote") }}
+          <a href="/ai/altruist-skill.zip" download>{{ $t("ai.skill") }}</a>
+        </p>
       </div>
 
       <section class="ai-card">
