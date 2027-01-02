@@ -17,6 +17,23 @@ export async function fetchJson(url, options = {}) {
   return res.json();
 }
 
+/**
+ * fetchJson that waits out a short outage of the API: a network error or a 5xx answer is retried
+ * with growing pauses (1, 2, 4, 8, 16 s — about half a minute in all, then the error stands).
+ * RoSeMAN is down for 10–40 s while it restarts after a deploy. 4xx answers are final.
+ * Only for the request a page cannot do without: every visitor repeats it while the API is starting.
+ */
+export async function fetchJsonRetrying(url, options = {}, attempts = 6) {
+  for (let i = 0; ; i++) {
+    try {
+      return await fetchJson(url, options);
+    } catch (e) {
+      if (i >= attempts - 1 || /^HTTP 4/.test(e.message)) throw e;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** i));
+  }
+}
+
 export function mergeDeep(target, source) {
   const isObject = (obj) => obj && typeof obj === "object";
 
