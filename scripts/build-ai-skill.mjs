@@ -80,6 +80,10 @@ export function buildSkill(md) {
       "The rest of the guide is split into reference files: open the one you need before answering " +
       "about that topic, and do not answer from memory where a file covers it.",
     "",
+    "This copy does not update itself. If you can open links, compare its version with " +
+      "https://sensors.social/altruist-ai-guide.md once per conversation. If that guide is newer, follow it " +
+      "and tell the user that a new skill is at https://sensors.social/ai/altruist-skill.zip.",
+    "",
     ...core.map((s) => s.lines.join("\n").trim() + "\n"),
     "## Reference files",
     "",
