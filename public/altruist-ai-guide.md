@@ -1206,13 +1206,13 @@ still online.
 - [live] The registry already has a **device tree**: nodes with an owner, a
   parent, a meta field and a payload slot (≤ 8 KB), access rights per subtree,
   and since Oct 2026 an optional identity (an account bound 1:1 to a node).
-- [testing] A signed **envelope** per reading (`Robonomics/connectivity-protocol`):
+- [testing] A signed **envelope** per reading (`airalab/connectivity-protocol`):
   protobuf `crypto.v1.SignedEnvelope{sensor_id (32-byte public key), nonce,
   message, signature}`, signature Ed25519 over `sensor_id‖nonce‖message`;
   `message` is `core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}`
   with integer units (centi-°C, centi-%, deci-Pa, deci-µg/m³, dB, ppm). The
   Testing firmware on ESP32-C6 sends it in parallel with Stream A.
-- [testing] `PinoutLimited/connectivity-cloud` (staging) checks each envelope
+- [testing] `airalab/connectivity-cloud` (staging) checks each envelope
   (signature, ±300 s clock window, nonce replay), packs envelopes into a
   zstd-compressed protobuf batch of ≤ 8 KB and writes it into its node's payload
   (`cps.setPayload`). RoSeMAN's `cps-payload-set` handler reads those payloads,
@@ -1624,7 +1624,7 @@ authoritative — if anything here disagrees with it, follow the prose.
     "next_generation": {
       "device_tree_live": "nodes with owner, parent, meta, payload <= 8 KB, scoped access, optional identity (since Oct 2026)",
       "envelope_testing": "protobuf crypto.v1.SignedEnvelope{sensor_id 32 B pubkey, nonce, message, signature}, Ed25519 over sensor_id||nonce||message; core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}; integer units; ESP32-C6 testing firmware sends it in parallel",
-      "ingest_testing": "PinoutLimited/connectivity-cloud on staging: signature, +-300 s, nonce replay; zstd protobuf batch <= 8 KB written with cps.setPayload; RoSeMAN cps-payload-set verifies every envelope, serves /api/v3 (ms), not on the public instance yet",
+      "ingest_testing": "airalab/connectivity-cloud on staging: signature, +-300 s, nonce replay; zstd protobuf batch <= 8 KB written with cps.setPayload; RoSeMAN cps-payload-set verifies every envelope, serves /api/v3 (ms), not on the public instance yet",
       "planned": ["sensors.social root -> connection nodes -> sensors", "connection node accepts only its subtree", "endpoint discovery from connection node meta", "IPFS CID in payload to raise the per-node ceiling", "private readings as a separate packet for the owner", "Bulletin Chain storage for batch files"]
     },
     "user_requirements": "none beyond Wi-Fi — no account, wallet, purchase or node for normal use or the public map",
