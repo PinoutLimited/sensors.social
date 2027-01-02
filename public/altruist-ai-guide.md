@@ -9,7 +9,7 @@ any other LLM) — not an article for a human to read.
 **How it reached you:** a human scanned a QR code printed on an Altruist device
 or its packaging and sent you this file, or a link to it — or a developer gave it
 to you to get at the network's data or run their own RoSeMAN (Section 19).
-**Version:** 1.22 · **updated:** 2026-12-28 · **canonical page:**
+**Version:** 1.24 · **updated:** 2027-01-02 · **canonical page:**
 https://sensors.social/altruist-setup/
 **User's language:** unknown — detect it from their message and reply in it.
 
@@ -116,6 +116,7 @@ they ever see it on their sensor. Section 14 is that conversation.
 
 - **Never ask for the user's home Wi-Fi password**, and tell them not to send it
   if they offer — they type it into the device's own page, you never need it.
+  The same goes for the hotspot and Web UI passwords they set on the device.
 - **Never ask for a seed phrase, mnemonic, private key or backup file**, and
   stop the user if they start pasting one. Anyone holding it owns their
   Robonomics account and their data. You never need it to help them.
@@ -352,6 +353,12 @@ Do not guess or repeat a password from elsewhere.
    to the restart. **Tell the user to save the IP address now** — they need it
    in the next step and the page disappears after the restart. Then **Finish
    setup**; the page says «Finishing setup — restarting…».
+   **From firmware R_2026-12** the page also shows **«Device passwords»** before
+   the restart and asks for two: **Device hotspot password** (for the device's
+   own `Altruist-…` network, not the home Wi-Fi) and **Web UI password** (for
+   its settings page). At least 8 characters each, they can be the same, and the
+   hotspot one must differ from the printed one. Tell the user to write both
+   down: from now on they replace the password in the manual.
 
 ### Step 4 — Connect to the sensor map (sensors.social)
 1. Open the IP address in a browser (device and phone/PC must be on the same
@@ -464,6 +471,9 @@ https://wiki.robonomics.network/docs/altruist/
   map included. Right after a reset, before the device joins the home network,
   the setup page itself offers **Backup & restore → Restore from backup**
   (also reachable at `/guest-restore`), so nothing has to be set up again.
+  **From firmware R_2026-12** backup and restore ask for the Web UI password. A
+  device that was updated and never had one shows both buttons locked: set the
+  password first through the link **Set it in Authentication** on that screen.
 - **Resets from the web interface** — **System → Delete configuration**,
   confirmed with «This cannot be undone»:
   - **Wi-Fi only** — forgets the saved network and keeps everything else; the
@@ -483,6 +493,8 @@ https://wiki.robonomics.network/docs/altruist/
     Wi-Fi credentials and the web UI password are cleared, and the device
     reboots into the `Altruist-xxxxxxxxx` setup portal — redo setup from Step 2.
   - *Altruist Insight:* hold **`SET` + `DOWN` for 4 seconds**.
+  - From firmware R_2026-12 this also returns the hotspot password to the one in
+    the printed manual, and setup asks for both device passwords again.
 - **Factory reset (erases EVERYTHING, including the device's unique
   Robonomics identity — its history on the map is lost; warn the user and get
   explicit confirmation before suggesting this):**
@@ -675,23 +687,42 @@ Both pixels of the LED ring show the same color:
 | **Red** (~3 s flash) | Last data send failed (a one-off failure is not a problem). |
 | **Red** (steady) | Wi-Fi disconnected or data delivery unhealthy for over 10 minutes — check Wi-Fi first. If the internet works, look at **Local → Status**: when the **Map** counter keeps growing, the data reaches the map and the red comes from the device's own **Datalog** channel — a legacy test channel the map does not use (Section 15), so nothing is wrong. When **Map** shows **Not send**, see Section 13. |
 
-**Local → LEDs** turns the indication on or off and sets the brightness. On
-Altruist Insight with firmware R-INS_2026-11.02 the ring shows CO2 only: off
+**Local → LEDs** turns the indication on or off and sets the brightness.
+
+**Altruist Insight, firmware R_2026-12 and newer.** **LED mode** has three
+values: **Off**, **Alerts** (the default, also after an update) and **Always on**
+(segments for all sensors). In **Alerts** the strip is dark while the air is
+fine and lights up for two reasons only:
+
+| Light | Meaning | What to do |
+|---|---|---|
+| **Purple, pulsing** | CO2 reached 1000 ppm; the shade deepens up to 2000 ppm. Goes off at 990. | Open a window. |
+| **Red-brown, steady** | Dust outside is high, measured by the linked Urban: PM2.5 from 30 µg/m³ (off below 25) or PM10 from 50 µg/m³ (off below 40). | Keep windows closed until it goes off. |
+
+If both are high, the two lights take turns, 30 seconds each. As an alert ends,
+the strip turns blue (CO2) or yellow (dust) for a moment and goes dark. Without a
+linked Urban only CO2 is shown. VOC never lights the strip. **Alerts stay on at
+night**; to keep the bedroom dark, choose **Off**. The night hours below apply
+only to **Always on**. The hint on the device's page still says "amber to red";
+the colours in this table are the right ones.
+
+**Altruist Insight, firmware R-INS_2026-11.02.** The ring shows CO2 only: off
 below 1000 ppm (the air is fine), yellow from 1000, orange from 2000, red from
-5000 — time to open a window. Night hours are set in the web interface (default
-0–6, dark), and they work only when the device knows the time from the internet.
-Older firmware (11.01) splits the ring into segments for several readings;
-devices update themselves to 11.02 once they are on Wi-Fi. Insight's LEDs also have night hours: a switch-off and a
-switch-on hour (whole hours, local time); for about two hours before switching
-off they dim gradually, and the same hour in both fields keeps them on all
-night.
+5000 — time to open a window. It is dark during the night hours. Devices with
+automatic updates on move to R_2026-12 by themselves. Firmware 11.01 splits the
+ring into segments for several readings.
+
+**Night hours** are a switch-off and a switch-on hour (whole hours, local time,
+default 0–6). They work only when the device knows the time from the internet.
+For about two hours before switching off the light dims gradually, and the same
+hour in both fields keeps it on all night.
 
 ## 13. Troubleshooting
 
 | Symptom | What to suggest |
 |---|---|
-| No `Altruist-...` Wi-Fi network appears | Check power (5V/1A) and cable; wait ~1 min after plugging in; power-cycle the device. **If the device already has saved Wi-Fi credentials it will not open the setup portal at all** — even when it cannot join that network it just keeps retrying in the background (observed in the boot log: "Saved credentials but STA did not connect; skipping config AP"). To get the portal back, do the Wi-Fi reset in Section 11. |
-| Asks for a password to join the device's network | It is in the printed manual from the box. Manual lost: write to support, https://sensors.social/support/. |
+| No `Altruist-...` Wi-Fi network appears | Check power (5V/1A) and cable; wait ~1 min after plugging in; power-cycle the device. **From firmware R_2026-12** a device that cannot join its saved network opens the setup network again after about 30 seconds and keeps trying the saved one, so just wait. On older firmware, **if the device already has saved Wi-Fi credentials it will not open the setup portal at all** — even when it cannot join that network it just keeps retrying in the background (observed in the boot log: "Saved credentials but STA did not connect; skipping config AP"). To get the portal back, do the Wi-Fi reset in Section 11. |
+| Asks for a password to join the device's network | It is in the printed manual from the box. If the user set their own **Device hotspot password** during setup (firmware R_2026-12 and newer), it is that one; forgotten — the Wi-Fi reset brings back the printed one (Section 11). Manual lost: write to support, https://sensors.social/support/. |
 | Setup page did not open | Open `http://192.168.4.1` manually in a browser while connected to the Altruist network. |
 | Device won't join home Wi-Fi | Almost always the 5 GHz issue — ensure a 2.4 GHz network; re-check password; move device closer to router. |
 | Lost the device's IP address | If they saved it from the **CONNECTED** screen (Save device info / Copy as text), it is there. Otherwise check the router's client list, or restart the device and watch its status screen at `192.168.4.1`. `http://altruist.local` works only on networks with mDNS **and** only if no other Altruist has claimed that name — each device has its own **Local Hostname** (Local → WiFi Credentials; also on the first setup page), e.g. `altruist-urban-0b50`, and with several devices on one network the names differ. Ask the user what the hostname field says, or find the IP in the router. |
@@ -831,6 +862,17 @@ instead (Section 10).
   (connectivity); how data goes to the map — JSON/CSV (current) and/or
   protobuf (new protocol) with its URL. If a user is changing these without a
   reason, suggest leaving the defaults.
+  **Protobuf on ESP32-C6 (Urban C6, Insight)**, firmware R_2026-10 and later:
+  "Send protobuf" is on by default and the URL field may stay empty (the
+  firmware has the address built in). The device tries protobuf first; if that
+  fails and "Send JSON/CSV" is on, the same reading goes the old way, so the map
+  keeps getting data. The protobuf server accepts only devices registered in the
+  sensors.social device tree (Section 15); until a device is registered, its
+  protobuf sends are refused with HTTP 403 and it keeps working over JSON/CSV —
+  that is expected, not a fault. The sensors.social team moves devices to
+  protobuf step by step; the owner has nothing to do and nothing to request.
+  Leave **both** boxes ticked: with "Send JSON/CSV" off, a device that is not
+  registered yet sends nothing to the map. Urban C3 sends JSON/CSV only.
 - **Map → Device group (RWS)** — the device group's status.
 - **System** — Backup & restore, Delete configuration, Restart, Install
   sensor key (Section 11), and debug output.
@@ -1125,10 +1167,12 @@ provider: that is what feeds the map, RoSeMAN and the chain anchors. Stream B is
 under the owner's subscription, to put test load on the network. It is not part of
 the data path and is not planned to become one — devices are not expected to write
 to the chain under their own subscription. [planned] Direct chain writes may later
-be offered to devices that use encryption. [planned] The network is moving to
-**Protobuf** messages through the connectivity provider: they keep each device's
-identity (its key signs every message) and anchor batches in the chain
-economically (`cps` pallet; RoSeMAN already indexes it).
+be offered to devices that use encryption. [live, rolling out since Dec 2026]
+The network is moving to **Protobuf** messages through the connectivity provider:
+they keep each device's identity (its key signs every message) and anchor batches
+in the chain economically (`cps` pallet; RoSeMAN indexes it). Devices registered in
+the device tree already reach the map this way — a small number so far (January
+2027); the rest still use Stream A below.
 
 | | Stream A — via the connectivity provider (the data path) | Stream B — straight to the registry (legacy test channel) |
 | --- | --- | --- |
@@ -1192,7 +1236,7 @@ economically (`cps` pallet; RoSeMAN already indexes it).
 
 | Claim | Guaranteed by | How to check it yourself |
 | --- | --- | --- |
-| A reading came from this device | Device signature, checked by the provider | The device signature is not kept in the batch file — this part rests on the provider today; [planned] Protobuf messages keep the device signature end to end |
+| A reading came from this device | Device signature, checked by the provider | Stream A: the device signature is not kept in the batch file, so this part rests on the provider. Protobuf devices: every envelope keeps the device signature and RoSeMAN re-checks it |
 | A batch file was not changed after publishing | Content addressing: the CID is the hash of the file, and the CID is sealed on chain | Fetch the file by the CID from the agent's record and recompute the CID locally (`ipfs add --only-hash` with the same settings), or fetch it through your own IPFS node, which verifies the hash |
 | History was not rewritten | Finality of the registry | Read the agents' `datalog` records from an archive node and compare with the API |
 | The map shows what was sealed | Nothing automatic — the map trusts RoSeMAN | Compare one sensor and one hour: API values against the batch files from the agents' records |
@@ -1202,34 +1246,42 @@ Also not guaranteed: that an IPFS file stays retrievable — that depends on
 someone pinning it. The CID on chain proves *what* the file was, not that it is
 still online.
 
-**Next generation — the device tree** [testing] / [planned]:
+**Next generation — the device tree** [live] / [planned]:
 - [live] The registry already has a **device tree**: nodes with an owner, a
   parent, a meta field and a payload slot (≤ 8 KB), access rights per subtree,
   and since Oct 2026 an optional identity (an account bound 1:1 to a node).
-- [testing] A signed **envelope** per reading (`airalab/connectivity-protocol`):
+- [live] A signed **envelope** per reading (`Robonomics/connectivity-protocol`):
   protobuf `crypto.v1.SignedEnvelope{sensor_id (32-byte public key), nonce,
   message, signature}`, signature Ed25519 over `sensor_id‖nonce‖message`;
   `message` is `core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}`
-  with integer units (centi-°C, centi-%, deci-Pa, deci-µg/m³, dB, ppm). The
-  Testing firmware on ESP32-C6 sends it in parallel with Stream A.
-- [testing] `airalab/connectivity-cloud` (staging) checks each envelope
+  with integer units (centi-°C, centi-%, deci-Pa, deci-µg/m³, dB, ppm). ESP32-C6
+  firmware since R_2026-10 sends it first and falls back to Stream A if it is
+  refused. On the map such a device appears under `sensor_id` = its 32-byte public
+  key in hex (64 characters), not under its SS58 address.
+- [live] `PinoutLimited/connectivity-cloud` checks each envelope
   (signature, ±300 s clock window, nonce replay), packs envelopes into a
   zstd-compressed protobuf batch of ≤ 8 KB and writes it into its node's payload
   (`cps.setPayload`). RoSeMAN's `cps-payload-set` handler reads those payloads,
   **verifies every envelope's signature** and serves only valid ones under
   `/api/v3/...` (milliseconds). The public instance does not serve v3 yet.
-- [planned] A sensors.social root node → connection nodes → sensors as child
-  nodes; a connection node accepts only sensors in its subtree; a sensor finds
-  its endpoint in its connection node's meta; IPFS CIDs in the payload to lift
-  the per-node ceiling; private (encrypted) readings in a separate packet for
-  the owner.
+- [live] The tree on the public network: `sensors.social` root → connectivity
+  node (its meta names the endpoint `ingest.sensors.social`) → service account →
+  user (owner) account → one node per sensor, whose identity is the device's key.
+  The server accepts a device only if its key is the identity of a node under the
+  sensors.social root. **The owner on the map is the account node directly above
+  the sensor.**
+- [planned] A sensor finds its endpoint in its connection node's meta; IPFS CIDs
+  in the payload to lift the per-node ceiling; private (encrypted) readings in a
+  separate packet for the owner.
 - [planned] Durable storage on Polkadot's Bulletin Chain for batch files.
 
-**Open points (state of Oct 2026)** — say these exist rather than guessing:
-- The live path still runs on the legacy provider; when the public map switches
-  to envelopes and the device tree has no announced date.
+**Open points (state of Jan 2027)** — say these exist rather than guessing:
+- Most devices still reach the map over the legacy provider; moving them into the
+  device tree goes account by account, with no announced date for the rest.
 - In Stream A the device signature is checked once and then dropped; per-reading
-  verifiability end to end arrives with the envelopes.
+  verifiability end to end exists only for devices already on envelopes.
+- A device that moves to protobuf appears on the map under a new id (its public
+  key in hex); its history under the old SS58 id is not joined to it.
 - The firmware still puts a structured encrypted record into `private`, while
   the protocol now declares it opaque bytes — the two are being reconciled.
 - How long batch files stay pinned is not specified anywhere public.
@@ -1604,7 +1656,7 @@ authoritative — if anything here disagrees with it, follow the prose.
       "anchor: datalog.record(CID) on Robonomics on Polkadot from agents 4HMPh33…rm14, 4D23jon…WUmm, 4DWazwm…bHZL; chain state keeps the last 128 records per account, full history in blocks"
     ],
     "stream_b_legacy": "legacy test channel only: older firmware also writes its own datalog.record via rws.call under the owner's subscription to load-test the network; not the data path, not indexed, its failures do not affect the map; devices are not expected to write to the chain themselves (may later be offered to encrypting devices)",
-    "protobuf_planned": "planned main protocol: Protobuf messages via the connectivity provider, device identity kept by per-message device signatures, batches anchored in the chain via the cps pallet",
+    "protobuf": "live, rolling out since Dec 2026: Protobuf messages via the connectivity provider, device identity kept by per-message device signatures, batches anchored in the chain via the cps pallet; accepted only from devices registered in the sensors.social device tree (registration by the team), others get HTTP 403 and fall back to JSON/CSV",
     "indexing": "RoSeMAN reads finalized blocks, datalog.NewRecord from the agents, fetches CIDs via IPFS gateways, stores MongoDB measurements unique by sensor_id+timestamp, serves /api/v2 (seconds, values as published); no realtime, no websocket; public instance still serves Kusama-era history",
     "map": {
       "realtime": "browser libp2p via {1,2,3}.pubsub.sensors.social, accepts only known provider peers, session memory only, 1 h chart",
@@ -1614,7 +1666,7 @@ authoritative — if anything here disagrees with it, follow the prose.
       "csv": "RoSeMAN /api/sensor/csv per city"
     },
     "guarantees": {
-      "origin": "device signature checked by the provider; not kept inside batch files (Protobuf will keep it)",
+      "origin": "Stream A: device signature checked by the provider, not kept inside batch files; Protobuf: kept in every envelope and re-checked by RoSeMAN",
       "batch_integrity": "CID sealed on chain = hash of the file; recompute the CID or fetch via your own IPFS node",
       "history": "chain finality",
       "map_matches_chain": "not automatic; compare API against batch files from the agents' records",
@@ -1623,9 +1675,10 @@ authoritative — if anything here disagrees with it, follow the prose.
     },
     "next_generation": {
       "device_tree_live": "nodes with owner, parent, meta, payload <= 8 KB, scoped access, optional identity (since Oct 2026)",
-      "envelope_testing": "protobuf crypto.v1.SignedEnvelope{sensor_id 32 B pubkey, nonce, message, signature}, Ed25519 over sensor_id||nonce||message; core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}; integer units; ESP32-C6 testing firmware sends it in parallel",
-      "ingest_testing": "airalab/connectivity-cloud on staging: signature, +-300 s, nonce replay; zstd protobuf batch <= 8 KB written with cps.setPayload; RoSeMAN cps-payload-set verifies every envelope, serves /api/v3 (ms), not on the public instance yet",
-      "planned": ["sensors.social root -> connection nodes -> sensors", "connection node accepts only its subtree", "endpoint discovery from connection node meta", "IPFS CID in payload to raise the per-node ceiling", "private readings as a separate packet for the owner", "Bulletin Chain storage for batch files"]
+      "envelope": "live: protobuf crypto.v1.SignedEnvelope{sensor_id 32 B pubkey, nonce, message, signature}, Ed25519 over sensor_id||nonce||message; core.v1.Message{meta{node_id, timestamp ms}, urban|insight{public, private}}; integer units; ESP32-C6 firmware since R_2026-10 sends it first, JSON/CSV as fallback; map sensor_id = pubkey hex",
+      "ingest": "live: PinoutLimited/connectivity-cloud: signature, +-300 s, nonce replay; zstd protobuf batch <= 8 KB written with cps.setPayload; RoSeMAN cps-payload-set verifies every envelope, serves /api/v3 (ms), not on the public instance yet",
+      "tree_live": "sensors.social root -> connectivity node (ingest.sensors.social) -> service account -> user account (= owner on the map) -> sensor nodes with device key as identity",
+      "planned": ["endpoint discovery from connection node meta", "IPFS CID in payload to raise the per-node ceiling", "private readings as a separate packet for the owner", "Bulletin Chain storage for batch files"]
     },
     "user_requirements": "none beyond Wi-Fi — no account, wallet, purchase or node for normal use or the public map",
     "why": ["history cannot be retro-edited", "every component of the cloud is open source and self-hostable, so nothing depends on one vendor", "publishing is optional, local operation needs none of it"],
@@ -1636,6 +1689,7 @@ authoritative — if anything here disagrees with it, follow the prose.
   "factory_reset": {"urban_c6": "hold reset button while powering on", "insight": "hold SET+DOWN while powering on", "effect": "erases everything incl. Robonomics identity"},
   "insight_buttons": {"UP": "prev screen", "DOWN": "next screen", "SET_long": "sleep"},
   "led_status_urban_c6": {"green": "ok", "blue": "setup mode or transmitting", "red_flash_3s": "last send failed", "red_steady": "offline/unhealthy >10min; if Local -> Status Map counter grows, red comes from the legacy Datalog channel and is harmless; if Map shows Not send, device not registered in its owner's device list (Section 13)"},
+  "led_status_insight": {"R_2026-12_alerts": {"purple_pulse": "CO2 >= 1000 ppm (off at 990, deepest at 2000)", "red_brown_steady": "linked Urban PM2.5 >= 30 (off < 25) or PM10 >= 50 (off < 40) ug/m3", "both": "take turns, 30 s each", "night": "alerts stay on", "modes": ["Off", "Alerts (default)", "Always on"]}, "R-INS_2026-11.02": "CO2 only: off < 1000, yellow 1000, orange 2000, red 5000 ppm; dark at night"},
   "firmware_update": "OTA on stable channel (Local -> System -> Auto update firmware); manual check in Local -> Firmware Update (Check for update -> Update, Switch language); USB flashing via browser webflasher (Web Serial API) only for special cases; agent on the owner's LAN: Section 11 \"Updating every device on the owner's network\"",
   "webflasher": {
     "url": "https://flasher.cyberpunks.shop/",
@@ -1726,8 +1780,8 @@ authoritative — if anything here disagrees with it, follow the prose.
     }
   },
   "urban_enclosure": {"material": "PLA, 3D-printed; 0.2 mm layer; most parts need no supports", "emotions": ["Smile", "Enjoy", "Deadly"], "other_3mf_variants": ["Minimal (no antenna)", "No Face"], "makerworld": {"smile": "https://makerworld.com/en/models/1218175-altruist-smile-environmental-monitoring-sensor", "enjoy": "https://makerworld.com/en/models/1218283-altruist-enjoy-environmental-monitoring-sensor", "deadly": "https://makerworld.com/en/models/1218232-altruist-deadly-environmental-monitoring-sensor", "profile": "https://makerworld.com/en/@Robonomics_3D/"}, "sources": "github.com/PinoutLimited/hardware, 3D Models/Altruist Urban/Enclosure_v1: 3MF (Bambu Lab), STL, CAD (FreeCAD)", "weather_hood": "ASA, https://makerworld.com/en/models/3418273-weather-protection-hood-for-altruist-urban", "ready_case": "https://cyberpunks.shop/altruist-urban-enclosure — full enclosure kit without electronics; never quote price or stock"},
-  "guide_version": "1.22",
-  "guide_updated": "2026-12-26"
+  "guide_version": "1.24",
+  "guide_updated": "2027-01-02"
 }
 ```
 
