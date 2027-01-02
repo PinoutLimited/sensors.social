@@ -7,7 +7,7 @@ Thanks for helping. Issues and pull requests are welcome.
 Requires Node.js 16+ and npm.
 
 ```sh
-git clone https://github.com/airalab/sensors.social.git
+git clone https://github.com/PinoutLimited/sensors.social.git
 cd sensors.social
 npm install
 npm run dev

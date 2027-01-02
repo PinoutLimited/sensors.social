@@ -1138,7 +1138,7 @@ economically (`cps` pallet; RoSeMAN already indexes it).
 | Signature | Ed25519 over `"<sensordatavalues>,time:<unix time with the last 2 digits dropped>"` — valid within a ~100 s window; the device sends no timestamp, the provider stamps the receive time | the registry's own transaction signature by the device key |
 | Ends up in | the live feed and the provider's batch files → RoSeMAN → map | the registry only — not indexed, not shown, may fail without any effect on the map |
 
-**Stream A, step by step** [live] (`airalab/sensors-connectivity`):
+**Stream A, step by step** [live] (`PinoutLimited/sensors-connectivity`):
 1. Check the signature against `robonomics_address`, then check that the address
    is registered under its owner's subscription. Fail → drop.
 2. Every 30 s publish the latest reading of each sensor heard in the last hour
@@ -1171,7 +1171,7 @@ economically (`cps` pallet; RoSeMAN already indexes it).
 - Does not relay the live feed and has no websocket. The public instance still
   serves the Kusama-era history it indexed before 28 Sep 2026.
 
-**The map** [live] (`airalab/sensors.social`):
+**The map** [live] (`PinoutLimited/sensors.social`):
 - **Realtime** — a libp2p node in the browser subscribes to the topic above via
   `{1,2,3}.pubsub.sensors.social`, accepts messages only from known provider
   peers, and keeps what it hears in memory for the session (chart window: 1 hour).
@@ -1379,11 +1379,11 @@ https://sensors.social/support/
   https://github.com/PinoutLimited/sensors.social , hardware (KiCad, 3D, BOM)
   https://github.com/PinoutLimited/hardware
 - Network components (Section 15): connectivity provider
-  https://github.com/airalab/sensors-connectivity , analytics service
+  https://github.com/PinoutLimited/sensors-connectivity , analytics service
   https://github.com/PinoutLimited/RoSeMAN , registry runtime
-  https://github.com/airalab/robonomics ; next generation: message format
-  https://github.com/airalab/connectivity-protocol , connectivity service
-  https://github.com/airalab/connectivity-cloud
+  https://github.com/Robonomics/robonomics ; next generation: message format
+  https://github.com/Robonomics/connectivity-protocol , connectivity service
+  https://github.com/PinoutLimited/connectivity-cloud
 - Architecture walkthrough by the Robonomics founder (background for Section 15;
   the reference part of Section 15 is checked against the code):
   https://x.com/EnsRationis/status/1894397199078810064
@@ -1598,7 +1598,7 @@ authoritative — if anything here disagrees with it, follow the prose.
     "stream_a_live": [
       "device -> HTTP POST JSON every 30 s to connectivity.robonomics.network (pool 1./2.); fields robonomics_address, owner, donated_by, device_model, GPS_lat, GPS_lon, sensordatavalues 'p1:,p2:,t:,h:,p:,nm:,na:,co2:', signature",
       "signature: Ed25519 over '<sensordatavalues>,time:<unix time without last 2 digits>' (~100 s window); provider stamps receive time",
-      "provider (airalab/sensors-connectivity) verifies signature and the owner's registration, drops the rest",
+      "provider (PinoutLimited/sensors-connectivity) verifies signature and the owner's registration, drops the rest",
       "live: latest reading per sensor every 30 s on libp2p pubsub topic airalab.lighthouse.5.robonomics.eth, JSON keyed by address, pressure in mmHg, signed by the provider (not the device)",
       "batch: JSON file {address: {model, geo, owner, donated_by, device_model, measurements[]}} pinned on IPFS (+Crust/Pinata)",
       "anchor: datalog.record(CID) on Robonomics on Polkadot from agents 4HMPh33…rm14, 4D23jon…WUmm, 4DWazwm…bHZL; chain state keeps the last 128 records per account, full history in blocks"

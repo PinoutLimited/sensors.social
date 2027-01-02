@@ -292,6 +292,6 @@ Insight Sleep Analytics converts environmental conditions into a unified comfort
 
 It is still evolving. The model, thresholds, and experience will continue to be refined as we learn from real-world use.
 
-If you’re using Insight, your [feedback](https://github.com/airalab/altruist-firmware/issues) helps shape what comes next.
+If you’re using Insight, your [feedback](https://github.com/PinoutLimited/altruist-firmware/issues) helps shape what comes next.
 
 Try the device: [Insight](https://cyberpunks.shop/altruist-insight)

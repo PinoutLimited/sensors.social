@@ -48,7 +48,7 @@ author: ""
 ![Login for encryption](./images/4-vertical.webp)
 ![Same metrics after owner login](./images/5.webp)
 
-Формат совместим со схемой [Robonomics CPS](https://github.com/airalab/robonomics/tree/master/frame/cps#-encryption-format): устройство и владелец сходятся на общем секрете без передачи его по сети, из него получается ключ AES, значение шифруется и уходит как `e.…`. Подробности — в [описании формата](https://github.com/airalab/robonomics/tree/master/frame/cps#-encryption-format) и [как устроено шифрование](https://github.com/airalab/robonomics/tree/master/frame/cps#how-encryption-works).
+Формат совместим со схемой [Robonomics CPS](https://github.com/Robonomics/robonomics/tree/master/frame/cps#-encryption-format): устройство и владелец сходятся на общем секрете без передачи его по сети, из него получается ключ AES, значение шифруется и уходит как `e.…`. Подробности — в [описании формата](https://github.com/Robonomics/robonomics/tree/master/frame/cps#-encryption-format) и [как устроено шифрование](https://github.com/Robonomics/robonomics/tree/master/frame/cps#how-encryption-works).
 
 ---
 

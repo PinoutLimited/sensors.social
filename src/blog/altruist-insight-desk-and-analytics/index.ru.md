@@ -91,4 +91,4 @@ QR на графике открывает эту метрику на [sensors.so
 
 ## Если что-то не так
 
-Если слайд пустой, подпись графика странная или ночное окно не совпадает с настройкой, откройте issue: [github.com/airalab/altruist-firmware](https://github.com/airalab/altruist-firmware), в тексте — версия из **Status → Technical details**.
+Если слайд пустой, подпись графика странная или ночное окно не совпадает с настройкой, откройте issue: [github.com/PinoutLimited/altruist-firmware](https://github.com/PinoutLimited/altruist-firmware), в тексте — версия из **Status → Technical details**.

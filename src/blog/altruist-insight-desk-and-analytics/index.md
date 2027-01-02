@@ -91,4 +91,4 @@ Default is **22:00–07:00** local. Set any start and end in Analytics settings.
 
 ## If something looks off
 
-If a slide is blank, a graph caption looks wrong, or the night window does not match what you set, open an issue at [github.com/airalab/altruist-firmware](https://github.com/airalab/altruist-firmware) and include the version from **Status → Technical details**.
+If a slide is blank, a graph caption looks wrong, or the night window does not match what you set, open an issue at [github.com/PinoutLimited/altruist-firmware](https://github.com/PinoutLimited/altruist-firmware) and include the version from **Status → Technical details**.

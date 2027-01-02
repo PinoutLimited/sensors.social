@@ -138,7 +138,7 @@ In this case, files will be loaded from `src/config/my-project/` with fallback t
 }
 ```
 
-**Example**: [config.json](https://github.com/airalab/sensors.social/blob/master/src/config/default/config.json)
+**Example**: [config.json](https://github.com/PinoutLimited/sensors.social/blob/master/src/config/default/config.json)
 
 ## Reverse geocoding provider (addresses)
 
@@ -238,7 +238,7 @@ Then reference the key in `config.json`:
 File: `src/config/<env>/agents.json`  
 Specify a list of libp2p identifiers from which data can be received via pubsub in realtime mode.
 
-**Example**: [agents.json](https://github.com/airalab/sensors.social/blob/master/src/config/default/agents.json)
+**Example**: [agents.json](https://github.com/PinoutLimited/sensors.social/blob/master/src/config/default/agents.json)
 
 ---
 
@@ -256,4 +256,4 @@ You can set an icon and a website link for a specific sensor:
 }
 ```
 
-**Example**: [pinned_sensors.js](https://github.com/airalab/sensors.social/blob/master/src/config/default/pinned_sensors.js)
+**Example**: [pinned_sensors.js](https://github.com/PinoutLimited/sensors.social/blob/master/src/config/default/pinned_sensors.js)

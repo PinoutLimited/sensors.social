@@ -48,7 +48,7 @@ If the owner is set manually to a different address (not the device’s own key)
 ![Login for encryption](./images/4-vertical.webp)
 ![Same metrics after owner login](./images/5.webp)
 
-The format follows [Robonomics CPS](https://github.com/airalab/robonomics/tree/master/frame/cps#-encryption-format): device and owner agree on a shared secret without sending it over the network, derive an AES key, and ship the value as `e.…`. More in the [format notes](https://github.com/airalab/robonomics/tree/master/frame/cps#-encryption-format) and [how encryption works](https://github.com/airalab/robonomics/tree/master/frame/cps#how-encryption-works).
+The format follows [Robonomics CPS](https://github.com/Robonomics/robonomics/tree/master/frame/cps#-encryption-format): device and owner agree on a shared secret without sending it over the network, derive an AES key, and ship the value as `e.…`. More in the [format notes](https://github.com/Robonomics/robonomics/tree/master/frame/cps#-encryption-format) and [how encryption works](https://github.com/Robonomics/robonomics/tree/master/frame/cps#how-encryption-works).
 
 ---
 
