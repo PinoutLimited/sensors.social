@@ -91,6 +91,11 @@
       <div class="site-footer-bottom">
         <LicenceLine />
         <p>
+          <i18n-t keypath="footer.maintainedBy" tag="span">
+            <a href="https://pinout.cloud" target="_blank" rel="noopener">Pinout Limited</a>
+          </i18n-t>
+        </p>
+        <p>
           <a :href="releaseUrl" target="_blank" rel="noopener"
             >{{ $t("footer.version") }} {{ version }}</a
           >
