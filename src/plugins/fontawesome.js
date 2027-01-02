@@ -20,6 +20,7 @@ import {
   faDownload,
   faDroplet,
   faFire,
+  faLandmark,
   faGear,
   faHelmetSafety,
   faInfinity,
@@ -60,11 +61,13 @@ import {
   faFileLines,
   faCreditCard,
 } from "@fortawesome/free-regular-svg-icons";
-import { faAndroid, faXTwitter } from "@fortawesome/free-brands-svg-icons";
+import { faAndroid, faApple, faGooglePlay, faXTwitter } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 library.add(
   faAndroid,
+  faApple,
+  faGooglePlay,
   faCamera,
   faQrcode,
   faArrowRight,
@@ -90,6 +93,7 @@ library.add(
   faDownload,
   faDroplet,
   faFire,
+  faLandmark,
   faGear,
   faHelmetSafety,
   faInfinity,

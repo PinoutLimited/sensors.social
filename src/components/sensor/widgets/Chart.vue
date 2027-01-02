@@ -3,6 +3,7 @@
     <div class="chart-section-chart">
       <div class="chart-wrapper">
         <Chart ref="chartRef" constructor-type="stockChart" :options="chartOptions" />
+        <slot name="locked" />
       </div>
       <!-- One panel under the chart: what is measured, and how it is shown when there is a choice. -->
       <div class="chart-controls">
@@ -51,7 +52,12 @@
         </div>
       </div>
 
-      <div v-if="humidityNote" class="chart-humidity-note" role="status">
+      <div
+        v-if="humidityNote"
+        class="chart-humidity-note"
+        :class="{ 'chart-humidity-note--collapsed': !humidityNoteOpen }"
+        role="status"
+      >
         <svg class="chart-humidity-note__icon" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="11" x2="12" y2="17"></line>
@@ -60,9 +66,20 @@
         <div>
           <p>
             <b>{{ $t("chart.humidityLead", { rh: humidityNote.maxRh }) }}</b>
-            {{ $t(humidityCorrectionOn ? "chart.humidityOnText" : "chart.humidityOffText") }}
+            <template v-if="humidityNoteOpen">
+              {{ $t(humidityCorrectionOn ? "chart.humidityOnText" : "chart.humidityOffText") }}
+            </template>
+            <button
+              type="button"
+              class="chart-humidity-note__link"
+              :aria-expanded="humidityNoteOpen"
+              @click="humidityNoteOpen = !humidityNoteOpen"
+            >
+              {{ $t(humidityNoteOpen ? "chart.humidityLess" : "chart.humidityMore") }}
+            </button>
           </p>
           <button
+            v-if="humidityNoteOpen"
             type="button"
             class="chart-humidity-note__link"
             @click="setHumidityCorrection(!humidityCorrectionOn)"
@@ -86,21 +103,23 @@
 
 <script setup>
 import { ref, watch, computed, nextTick, onMounted, watchEffect } from "vue";
-import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import Highcharts from "highcharts";
 import stockInit from "highcharts/modules/stock";
+import moreInit from "highcharts/highcharts-more";
 import { Chart } from "highcharts-vue";
 import unitsettings from "../../../measurements";
 import { MEASUREMENT_GROUPS, MEASUREMENT_GROUP_LOOKUP } from "../../../measurements/groups";
-import { settings } from "@config";
 import { useMap } from "@/composables/useMap";
 import { getPeriodBounds } from "@/utils/date";
 import { applyReadableScale, formatScaleValue } from "@/utils/chart/readableScale";
+import { bucketize, bucketMsFor } from "@/utils/chart/buckets";
 import { canonicalMeasurementId, measurementValue } from "@/measurements/aliases";
+import { sensorIdsEqual } from "@/utils/sensorId";
 import { HUMID_RH, correctForHumidity, pickKappa } from "@/utils/humidityCorrection";
 
 stockInit(Highcharts);
+moreInit(Highcharts);
 
 Highcharts.setOptions({
   accessibility: { enabled: false },
@@ -112,15 +131,20 @@ const props = defineProps({
   geoAddresses: { type: Object, default: () => ({}) },
   showGeoInTooltip: { type: Boolean, default: false },
   addressForTimestamp: { type: Function, default: null },
+  point: { type: Object, default: null },
 });
+
+function isInsightChartPoint(point) {
+  const model = String(point?.device_model || point?.idbSensorType || "").toLowerCase();
+  return model === "insight";
+}
 
 const emit = defineEmits(["activeLegendChange"]);
 const safeLog = computed(() => (Array.isArray(props.log) ? props.log : []));
 
-const route = useRoute();
-const router = useRouter();
 const { t: tr, locale } = useI18n();
 const mapState = useMap();
+const legendOverride = ref(null);
 
 const chartRef = ref(null);
 
@@ -159,6 +183,20 @@ const chartSeries = ref([]);
 const yScalesByUnit = ref(new Map());
 // Set when the dust chart covers a humid period: { maxRh }. Shows the raw / corrected switch.
 const humidityNote = ref(null);
+// The note is read once: open the first time a visitor sees it, folded to its first line after
+// that (Sergei, 28.12). The Corrected / Raw switch above the chart stays the way to change view.
+const HUMIDITY_NOTE_SEEN = "humidityNoteSeen";
+const humidityNoteOpen = ref(false);
+watch(humidityNote, (note) => {
+  if (!note) return;
+  try {
+    if (localStorage.getItem(HUMIDITY_NOTE_SEEN)) return;
+    localStorage.setItem(HUMIDITY_NOTE_SEEN, "1");
+  } catch {
+    return;
+  }
+  humidityNoteOpen.value = true;
+});
 // Default of the switch: true = corrected for humidity, false = raw readings. Sergei, 13.11.2026:
 // in humid periods the chart opens corrected; raw readings are one tap away and stay in storage.
 const HUMIDITY_CORRECTION_DEFAULT = true;
@@ -220,18 +258,31 @@ const visibleLegend = computed(() => {
   return legend;
 });
 
-// Определяет активный ключ легенды на основе текущего типа единицы измерения
+// Chart tabs stay local. Writing `type` into the URL rebuilds every map marker.
 const activeLegendKey = computed(() => {
+  const visible = visibleLegend.value;
+  const override = legendOverride.value;
+  if (override && visible.some((x) => x.key === override)) return override;
+
   const cur = String(mapState.currentUnit.value || "").toLowerCase();
   const currentGroup = GROUPS_LOOKUP[cur];
-  if (currentGroup && visibleLegend.value.some((x) => x.key === currentGroup)) return currentGroup;
+  if (currentGroup && visible.some((x) => x.key === currentGroup)) return currentGroup;
 
-  if (!currentGroup && UNITS_FOUND.value.has(cur) && visibleLegend.value.some((x) => x.key === cur)) {
+  if (!currentGroup && UNITS_FOUND.value.has(cur) && visible.some((x) => x.key === cur)) {
     return cur;
   }
 
-  return visibleLegend.value[0]?.key || null;
+  return visible[0]?.key || null;
 });
+
+watch(
+  () => props.point?.sensor_id,
+  (next, prev) => {
+    if (sensorIdsEqual(next, prev)) return;
+    legendOverride.value = null;
+    UNITS_FOUND.value = new Set();
+  }
+);
 
 watch(
   activeLegendKey,
@@ -244,26 +295,17 @@ watch(
 const isRealtime = computed(() => mapState.timelineMode.value === "realtime");
 
 // Получаем экземпляр Highcharts для работы с графиком
-const chart = computed(() => chartRef.value?.chart);
+// Highcharts-vue assigns `.chart` after mount. A computed caches the first
+// undefined and never redraws JSON recap series.
+const chart = {
+  get value() {
+    return chartRef.value?.chart || null;
+  },
+};
 
 // Флаг для предотвращения конкурирующих обновлений графика
 const isUpdatingChart = ref(false);
-
-// Вычисляем уникальные единицы измерения для осей Y
-const uniqueUnits = computed(() => [...new Set(chartSeries.value.map((s) => s.unit))]);
-
-// Создаем маппинг единиц измерения на индексы осей
-const unitToAxisMapping = computed(() =>
-  Object.fromEntries(uniqueUnits.value.map((unit, index) => [unit, index]))
-);
-
-// Подготавливаем серии с назначенными осями Y
-const preparedSeries = computed(() =>
-  chartSeries.value.map((series) => ({
-    ...series,
-    yAxis: unitToAxisMapping.value[series.unit] ?? 0,
-  }))
-);
+const pendingChartUpdate = ref(false);
 
 const cssColor = (color) => {
   if (!color || typeof document === "undefined") return color;
@@ -443,11 +485,6 @@ const trimYAxes = (chartInstance, units) => {
   }
 };
 
-// Конфигурация осей Y
-const yAxisConfig = computed(() =>
-  uniqueUnits.value.map((unit) => axisOptionsFor(unit, yScalesByUnit.value.get(unit) || null))
-);
-
 const scaleHints = computed(() => {
   const hints = [];
   yScalesByUnit.value.forEach((scale, unit) => {
@@ -475,14 +512,6 @@ const AXIS_DATE_FORMATS = {
   month: "%m.%Y",
   year: "%Y",
 };
-
-const xAxisConfig = computed(() => ({
-  type: "datetime",
-  dateTimeLabelFormats: AXIS_DATE_FORMATS,
-  tickPixelInterval: 90,
-  labels: { style: { whiteSpace: "nowrap" } },
-  ordinal: false, // Убираем ordinal для правильного отображения длительных периодов
-}));
 
 // Live tooltip context — Highcharts may keep an old formatter; read at hover time.
 const tooltipContext = {
@@ -526,6 +555,22 @@ const readingNearSpike = (point) => {
   return { y: direct, x };
 }
 
+// The bucket's lowest and highest reading behind a point of the mean line.
+const bucketRange = (point) => {
+  const source = point.point || point;
+  const range = source.series?.userOptions?.rangeData;
+  if (!range?.length || source.x == null) return null;
+  let lo = 0;
+  let hi = range.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (range[mid][0] === source.x) return range[mid][1] === null ? null : range[mid];
+    if (range[mid][0] < source.x) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return null;
+}
+
 // Конфигурация тултипа
 const tooltipConfig = computed(() => ({
   shared: true,
@@ -541,12 +586,16 @@ const tooltipConfig = computed(() => ({
       { y: -Infinity, x: this.x }
     );
     const xStr = new Date(header.x ?? this.x).toLocaleString();
-    const lines = rows.map(
-      ({ point, reading }) =>
-        `<span style="color:${point.color}">●</span> ${
-          point.series.userOptions.fullLabel || point.series.name
-        }: <b>${Number(reading.y).toFixed(2)}</b>`
-    );
+    const lines = rows.map(({ point, reading }) => {
+      const range = bucketRange(point);
+      const spread =
+        range && range[2] - range[1] > 0.005
+          ? ` <span style="opacity:0.7">(${Number(range[1]).toFixed(1)}–${Number(range[2]).toFixed(1)})</span>`
+          : "";
+      return `<span style="color:${point.color}">●</span> ${
+        point.series.userOptions.fullLabel || point.series.name
+      }: <b>${Number(reading.y).toFixed(2)}</b>${spread}`;
+    });
     let html = `<b>${xStr}</b><br/>${lines.join("<br/>")}`;
     if (tooltipContext.showGeo && typeof tooltipContext.addressFn === "function") {
       const addr = tooltipContext.addressFn(this.x);
@@ -569,15 +618,22 @@ watch(
   { deep: true }
 );
 
-// Основная конфигурация графика
-const chartOptions = computed(() => ({
+// Keep options identity stable. Binding live series here made Highcharts-vue
+// rebuild the stock chart on every legend/decrypt update on top of updateChart().
+const chartOptions = {
   chart: {
     type: "spline",
     height: 400,
-    spacingTop: yScalesByUnit.value.size ? 26 : 10,
+    spacingTop: 10,
+    animation: { duration: 700 },
     events: {
       render() {
         hideNavigatorPeakLabels(this);
+      },
+      load() {
+        if (safeLog.value.length > 0 && UNITS_FOUND.value.size > 0) {
+          void updateChart(safeLog.value);
+        }
       },
     },
   },
@@ -589,8 +645,14 @@ const chartOptions = computed(() => ({
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     useUTC: false,
   },
-  xAxis: xAxisConfig.value,
-  yAxis: yAxisConfig.value,
+  xAxis: {
+    type: "datetime",
+    dateTimeLabelFormats: AXIS_DATE_FORMATS,
+    tickPixelInterval: 90,
+    labels: { style: { whiteSpace: "nowrap" } },
+    ordinal: false,
+  },
+  yAxis: [{ title: { text: null }, opposite: false }],
   tooltip: tooltipConfig.value,
   navigator: {
     xAxis: {
@@ -608,21 +670,20 @@ const chartOptions = computed(() => ({
   },
   plotOptions: {
     series: {
+      animation: { duration: 700 },
       showInNavigator: true,
       dataGrouping: {
         enabled: false,
       },
-      // Оптимизация для больших данных
-      turboThreshold: 0, // Отключаем turbo режим для точного отображения
+      turboThreshold: 0,
     },
   },
-  series: preparedSeries.value,
+  series: [],
   credits: { enabled: false },
-  // Дополнительные оптимизации
   boost: {
-    enabled: false, // Отключаем boost для точного отображения
+    enabled: false,
   },
-}));
+};
 
 /**
  * Обновление графика с поддержкой realtime и remote режимов
@@ -667,26 +728,84 @@ const presentSeries = (log, legendKey) => {
     units,
     scales,
     series: painted.flatMap((item) => {
-      const outline = spikeOutlineSeries(item, scales.get(item.unit || ""));
-      return outline ? [outline, item] : [item];
+      const scale = scales.get(item.unit || "");
+      const outline = spikeOutlineSeries(item, scale);
+      const band = rangeBandSeries(item, scale);
+      return [band, outline, item].filter(Boolean);
     }),
   };
 }
 
-const updateChart = async (log, legendKey = null) => {
-  if (!chartRef.value || !Array.isArray(log) || log.length === 0) return;
+// Faint band from the lowest to the highest reading of each bucket, under the mean line.
+const rangeBandSeries = (item, scale) => {
+  if (!item.rangeData?.length) return null;
+  const top = scale ? scale.toDisplay(scale.max) : null;
+  const toAxis = (value) => {
+    if (value === null || !scale) return value;
+    return Math.min(scale.toDisplay(value), top);
+  };
+  return {
+    id: `${item.id}__range`,
+    type: "areasplinerange",
+    name: "",
+    unit: item.unit,
+    yAxis: item.yAxis,
+    linkedTo: item.id,
+    color: "#8a8f98",
+    fillColor: "rgba(138, 143, 152, 0.2)",
+    lineWidth: 0,
+    lineColor: "transparent",
+    zones: [],
+    zIndex: 0,
+    enableMouseTracking: false,
+    showInLegend: false,
+    showInNavigator: false,
+    marker: { enabled: false },
+    dataLabels: { enabled: false },
+    dataGrouping: { enabled: false },
+    states: { inactive: { opacity: 1 }, hover: { enabled: false } },
+    data: item.rangeData.map(([x, lo, hi]) => [x, toAxis(lo), toAxis(hi)]),
+  };
+}
 
-  // Предотвращаем конкурирующие обновления
-  if (isUpdatingChart.value) return;
+let chartReadyRetries = 0;
+const updateChart = async (log, legendKey = null) => {
+  if (!chartRef.value) return;
+  if (isUpdatingChart.value) {
+    pendingChartUpdate.value = true;
+    return;
+  }
+  if (!Array.isArray(log) || log.length === 0) return;
+  if (!chart.value) {
+    if (chartReadyRetries < 20) {
+      chartReadyRetries += 1;
+      requestAnimationFrame(() => void updateChart(safeLog.value, legendKey));
+    }
+    return;
+  }
+  chartReadyRetries = 0;
+
   isUpdatingChart.value = true;
 
+  try {
+    do {
+      pendingChartUpdate.value = false;
+      const latestLog = Array.isArray(safeLog.value) && safeLog.value.length ? safeLog.value : log;
+      const currentLegendKey =
+        activeLegendKey.value || legendKey || visibleLegend.value[0]?.key;
+      if (!currentLegendKey || !chart.value) break;
+
+      await drawChartSeries(latestLog, currentLegendKey);
+    } while (pendingChartUpdate.value);
+  } finally {
+    isUpdatingChart.value = false;
+  }
+};
+
+const drawChartSeries = async (log, currentLegendKey) => {
   const timelineMode = mapState.timelineMode.value;
 
   try {
-    const currentLegendKey = legendKey || activeLegendKey.value || visibleLegend.value[0]?.key;
-    if (!currentLegendKey) return;
-
-    if (!chart.value) return;
 
     const presented = presentSeries(log, currentLegendKey);
     yScalesByUnit.value = presented.scales;
@@ -894,19 +1013,31 @@ const updateChart = async (log, legendKey = null) => {
         chart.value.redraw(false);
       }
     }
-  } finally {
-    isUpdatingChart.value = false;
+  } catch (error) {
+    console.warn("Error updating chart:", error);
   }
 };
 
 // Cache series per (legendKey, logSignature) to speed up tab switches
 const seriesCache = new Map();
+function numericSample(log) {
+  if (!Array.isArray(log) || log.length === 0) return 0;
+  const last = log[log.length - 1]?.data;
+  if (!last || typeof last !== "object") return 0;
+  let count = 0;
+  for (const value of Object.values(last)) {
+    if (typeof value === "number" && Number.isFinite(value)) count += 1;
+  }
+  return count;
+}
+
 function getLogSignature(log, revision = "") {
   if (!Array.isArray(log) || log.length === 0) return `0-0-${revision}`;
   const lastTs = log[log.length - 1]?.timestamp || 0;
   const rev = revision === "" || revision == null ? "" : String(revision);
-  if (!rev) return `${log.length}-${lastTs}`;
-  return `${log.length}-${lastTs}-${rev}`;
+  const nums = numericSample(log);
+  if (!rev) return `${log.length}-${lastTs}-${nums}`;
+  return `${log.length}-${lastTs}-${nums}-${rev}`;
 }
 
 /**
@@ -1081,87 +1212,6 @@ function buildSeriesArray(log, legendKey) {
       new Map(data.map(([timestamp, value]) => [timestamp, value])).entries()
     ).sort((a, b) => a[0] - b[0]);
 
-    // Умная фильтрация для Week и Month
-    const timelineMode = mapState.timelineMode.value;
-
-    // Дополнительная оптимизация для очень больших данных (отключена - вызывает ошибку Highcharts #18)
-    // if (dataPoints.length > 10000) {
-    //   // Для очень больших данных используем более агрессивную фильтрацию
-    //   const step = Math.ceil(dataPoints.length / 5000);
-    //   dataPoints = dataPoints.filter((_, index) => index % step === 0);
-    // }
-
-    if (timelineMode === "week" || timelineMode === "month") {
-      // УМНОЕ ОГРАНИЧЕНИЕ ТОЧЕК ДЛЯ WEEK И MONTH ГРАФИКОВ
-      // =================================================
-      // Для длительных периодов (неделя/месяц) применяем умное ограничение точек:
-      //
-      // 1. Находим экстремумы (больше/меньше 70% от среднего)
-      // 2. Ограничиваем общее количество точек до 3000
-      // 3. Остальное заполняем регулярными точками:
-      //    - Week: каждые 3 часа
-      //    - Month: каждые 8 часов
-      //
-      // Это позволяет:
-      // - Сохранить все важные пики и впадины
-      // - Значительно улучшить производительность
-      // - Показать общую тенденцию через регулярные точки
-
-      const MAX_POINTS = 3000;
-      const importantPoints = new Set();
-
-      // 1. Добавляем первую и последнюю точки (приоритет)
-      if (dataPoints.length > 0) {
-        importantPoints.add(0);
-        importantPoints.add(dataPoints.length - 1);
-      }
-
-      // 2. Находим экстремумы (больше/меньше 70% от среднего)
-      const values = dataPoints.map(([timestamp, value]) => value);
-      const avgValue = values.reduce((sum, val) => sum + val, 0) / values.length;
-      const threshold = avgValue * 0.7; // 70% от среднего
-
-      dataPoints.forEach(([timestamp, value], index) => {
-        if (Math.abs(value - avgValue) > threshold) {
-          importantPoints.add(index);
-        }
-      });
-
-      // 3. Добавляем регулярные точки
-      dataPoints.forEach(([timestamp, value], index) => {
-        const time = new Date(timestamp);
-        const hours = time.getHours();
-
-        if (timelineMode === "week") {
-          // Week: каждые 3 часа (0, 3, 6, 9, 12, 15, 18, 21)
-          if (hours % 3 === 0) {
-            importantPoints.add(index);
-          }
-        } else if (timelineMode === "month") {
-          // Month: каждые 8 часов (0, 8, 16)
-          if (hours % 8 === 0) {
-            importantPoints.add(index);
-          }
-        }
-      });
-
-      // 4. Если точек все еще много, добавляем равномерно распределенные
-      if (importantPoints.size > MAX_POINTS) {
-        const step = Math.floor(dataPoints.length / MAX_POINTS);
-        for (let i = 0; i < dataPoints.length; i += step) {
-          importantPoints.add(i);
-        }
-      }
-
-      // 5. Фильтруем данные, сохраняя важные точки
-      dataPoints = dataPoints.filter((_, index) => importantPoints.has(index));
-    } else {
-      // Для дня: стандартная фильтрация
-      if (dataPoints.length > settings.SERIES_MAX_VISIBLE) {
-        dataPoints = dataPoints.filter((_, index) => index % 2 === 0);
-      }
-    }
-
     // В realtime режиме добавляем виртуальную точку в начале для правильного отображения
     if (isRealtime.value && dataPoints.length) {
       const lastTimestamp = dataPoints[dataPoints.length - 1][0];
@@ -1169,37 +1219,6 @@ function buildSeriesArray(log, legendKey) {
 
       if (dataPoints[0][0] > timelineStart) {
         dataPoints = [[timelineStart, dataPoints[0][1]], ...dataPoints];
-      }
-    }
-
-    // Определяем dataGrouping в зависимости от количества данных и периода
-    let dataGroupingConfig;
-    if (isRealtime.value) {
-      dataGroupingConfig = { enabled: false };
-    } else {
-      const timelineMode = mapState.timelineMode.value;
-
-      // Для Week и Month отключаем dataGrouping чтобы сохранить все пики
-      if (timelineMode === "week" || timelineMode === "month") {
-        // Отключаем группировку для сохранения всех деталей и пиков
-        dataGroupingConfig = { enabled: false };
-      } else {
-        // Для дня: стандартная группировка
-        if (dataPoints.length > settings.SERIES_MAX_VISIBLE) {
-          dataGroupingConfig = {
-            enabled: true,
-            approximation: "high",
-            units: [
-              ["minute", [5]],
-              ["hour", [1]],
-            ],
-          };
-        } else {
-          dataGroupingConfig = {
-            enabled: true,
-            units: [["minute", [5]]],
-          };
-        }
       }
     }
 
@@ -1217,6 +1236,17 @@ function buildSeriesArray(log, legendKey) {
       periodEndMs,
       humidityCorrectionOn.value
     );
+  }
+
+  // Day, week, month: the mean of equal time buckets is the line, the bucket's min-max is a band.
+  // Done after the humidity correction, which matches raw readings by timestamp.
+  const bucketMs = isRealtime.value ? 0 : bucketMsFor(mapState.timelineMode.value);
+  if (bucketMs) {
+    for (const item of processedSeries) {
+      const { line, range } = bucketize(item.data, bucketMs, gapThresholdMs);
+      item.data = line;
+      item.rangeData = range;
+    }
   }
 
   // Сортируем серии по имени и кэшируем результат
@@ -1256,7 +1286,7 @@ function applySeriesDiffToChart(chartInstance, newSeries) {
     }
   });
 
-  // Add/update series
+  let added = false;
   raw.forEach((ns) => {
     const existing = chartInstance.get(ns.id);
     if (existing) {
@@ -1279,11 +1309,15 @@ function applySeriesDiffToChart(chartInstance, newSeries) {
       existing.setData(ns.data, false, false, false);
       if (typeof prevVis[ns.id] === "boolean") existing.setVisible(prevVis[ns.id], false);
     } else {
-      chartInstance.addSeries({ ...ns, visible: true }, false);
+      added = true;
+      chartInstance.addSeries(
+        { ...ns, visible: true, animation: { duration: 700 } },
+        false
+      );
     }
   });
 
-  chartInstance.redraw(false);
+  chartInstance.redraw(added);
 }
 
 // Возвращает допустимую длину разрыва между точками для текущего режима таймлайна
@@ -1376,16 +1410,7 @@ function clearChartInstantly() {
  */
 function onLegendClick(legendKey) {
   if (legendKey === activeLegendKey.value) return;
-  let targetType;
-  if (GROUPS[legendKey]) {
-    // For groups, take the first available member from the group
-    targetType = GROUPS[legendKey].members.find((m) => UNITS_FOUND.value.has(m));
-  } else {
-    // For single parameters, use the key directly
-    targetType = legendKey;
-  }
-  // Update URL and composable for deep-linking
-  mapState.setMapSettings(route, router, { type: targetType });
+  legendOverride.value = legendKey;
 }
 
 // Основной watcher для обновления графика при изменении данных, легенды или периода
@@ -1396,24 +1421,24 @@ watch(
     () => activeLegendKey.value,
     () => mapState.timelineMode.value,
     () => mapState.currentDate.value,
+    () => UNITS_FOUND.value.size,
   ],
   async (
     [log, logRevision, legendKey, timelineMode, currentDate],
     [oldLog, oldLogRevision, oldLegendKey, oldTimelineMode, oldCurrentDate]
   ) => {
-    if (!chartRef.value || isUpdatingChart.value) return;
+    if (!chartRef.value) return;
+    if (isUpdatingChart.value) {
+      pendingChartUpdate.value = true;
+      return;
+    }
 
-    // Мгновенно очищаем график при переключении режимов таймлайна, даты или легенды
-    if (
-      timelineMode !== oldTimelineMode ||
-      currentDate !== oldCurrentDate ||
-      legendKey !== oldLegendKey ||
-      logRevision !== oldLogRevision
-    ) {
+    // Wipe only when the day/period changes. Legend swaps keep the chart and draw new series.
+    if (timelineMode !== oldTimelineMode || currentDate !== oldCurrentDate) {
       clearChartInstantly();
-      if (timelineMode !== oldTimelineMode || logRevision !== oldLogRevision) {
-        seriesCache.clear();
-      }
+      if (timelineMode !== oldTimelineMode) seriesCache.clear();
+    } else if (legendKey !== oldLegendKey || logRevision !== oldLogRevision) {
+      seriesCache.clear();
     }
 
     if (!Array.isArray(log) || log.length === 0) return;
@@ -1430,7 +1455,11 @@ watch(
 watch(
   [() => safeLog.value.length, () => props.logRevision],
   async ([newLen, logRevision], [oldLen, oldLogRevision]) => {
-    if (!isRealtime.value || !chartRef.value || isUpdatingChart.value) return;
+    if (!isRealtime.value || !chartRef.value) return;
+    if (isUpdatingChart.value) {
+      pendingChartUpdate.value = true;
+      return;
+    }
     const lengthIncreased = newLen > oldLen;
     const revisionChanged = logRevision !== oldLogRevision;
     if (!lengthIncreased && !revisionChanged) return;
@@ -1440,32 +1469,21 @@ watch(
   }
 );
 
-// Watcher для принудительного обновления при изменении режима таймлайна
-watch(
-  () => mapState.timelineMode.value,
-  async (newMode, oldMode) => {
-    if (newMode !== oldMode && chartRef.value && safeLog.value.length > 0) {
-      // Очищаем кэш серий при смене режима таймлайна
-      seriesCache.clear();
-
-      // Принудительно обновляем график при смене режима таймлайна
-      await updateChart(safeLog.value, activeLegendKey.value);
-    }
-  }
-);
-
 // Обновление найденных единиц измерения и графика при изменении данных
 watch(
-  () => safeLog.value,
-  (newLog) => {
-    if (!newLog.length) {
-      UNITS_FOUND.value = new Set();
-      seriesCache.clear();
-      if (chartRef.value) clearChartInstantly();
+  () => [
+    safeLog.value,
+    String(props.point?.device_model || ""),
+    String(props.point?.idbSensorType || ""),
+  ],
+  ([newLog]) => {
+    if (!Array.isArray(newLog) || !newLog.length) {
+      // Keep the current legend while logs are in-flight (login decrypt / URL rewrite).
       return;
     }
 
     const newUnits = new Set();
+    if (isInsightChartPoint(props.point)) newUnits.add("co2");
     for (const point of newLog) {
       if (!point.data) continue;
       const hasGc = Object.keys(point.data).some((id) => id.toLowerCase() === "gc");
@@ -1478,10 +1496,6 @@ watch(
       });
     }
     UNITS_FOUND.value = newUnits;
-
-    if (!isRealtime.value) {
-      updateChart(newLog);
-    }
   },
   { immediate: true }
 );
@@ -1494,33 +1508,23 @@ watch(
     const ids = new Set(idsArr);
     const cur = mapState.currentUnit.value;
 
-    // Если есть данные и график еще не отрисован, принудительно обновляем
-    if (safeLog.value.length > 0 && chartRef.value && !isUpdatingChart.value) {
-      updateChart(safeLog.value);
+    const override = legendOverride.value;
+    if (override) {
+      const group = GROUPS[override];
+      if (group ? group.members.some((m) => ids.has(m)) : ids.has(override)) return;
     }
 
-    // Check if current unit is available
     const curAvailable = isMapUnitAvailableInData(cur, ids);
     if (curAvailable) return;
 
-    // Find first available parameter by checking groups in order
-    let next = null;
+    let nextGroup = null;
     for (const [groupKey, groupInfo] of Object.entries(GROUPS)) {
-      const firstAvailable = groupInfo.members.find((member) => ids.has(member));
-      if (firstAvailable) {
-        next = firstAvailable;
+      if (groupInfo.members.some((member) => ids.has(member))) {
+        nextGroup = groupKey;
         break;
       }
     }
-
-    // If no group member found, use the first available parameter
-    if (!next) {
-      next = idsArr[0];
-    }
-
-    if (next) {
-      mapState.setMapSettings(route, router, { type: next });
-    }
+    legendOverride.value = nextGroup || idsArr[0] || null;
   },
   { immediate: true }
 );
@@ -1692,6 +1696,20 @@ onMounted(async () => {
 
 .chart-humidity-note b {
   font-weight: 700;
+}
+
+.chart-humidity-note--collapsed {
+  padding: 8px 12px;
+  background: transparent;
+}
+
+.chart-humidity-note--collapsed p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.chart-humidity-note p .chart-humidity-note__link {
+  margin-left: 6px;
 }
 
 .chart-humidity-note__icon {

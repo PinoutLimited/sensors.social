@@ -30,14 +30,13 @@
           <router-link to="/where-to-buy/" class="site-footer-buy">{{
             $t("Shop sensors")
           }}</router-link>
-          <a
-            :href="ANDROID_APP_RELEASES_URL"
-            class="site-footer-app"
-            target="_blank"
-            rel="noopener"
-          >
-            <font-awesome-icon icon="fa-brands fa-android" aria-hidden="true" />
+          <a :href="GOOGLE_PLAY_URL" class="site-footer-app" target="_blank" rel="noopener">
+            <font-awesome-icon icon="fa-brands fa-google-play" aria-hidden="true" />
             {{ $t("footer.androidApp") }}
+          </a>
+          <a :href="APP_STORE_URL" class="site-footer-app" target="_blank" rel="noopener">
+            <font-awesome-icon icon="fa-brands fa-apple" aria-hidden="true" />
+            {{ $t("footer.iosApp") }}
           </a>
         </div>
 
@@ -70,7 +69,7 @@
           <a
             v-for="repo in repos"
             :key="repo.name"
-            :href="`https://github.com/${repo.owner || 'airalab'}/${repo.name}`"
+            :href="`https://github.com/airalab/${repo.name}`"
             target="_blank"
             rel="noopener"
             >{{ $t(repo.label) }}</a
@@ -81,7 +80,7 @@
           <h2>{{ $t("footer.legal") }}</h2>
           <router-link to="/privacy-policy/">{{ $t("footer.privacy") }}</router-link>
           <a
-            href="https://github.com/PinoutLimited/sensors.social/blob/master/NOTICE"
+            href="https://github.com/airalab/sensors.social/blob/master/NOTICE"
             target="_blank"
             rel="noopener"
             >{{ $t("footer.licences") }}</a
@@ -111,7 +110,7 @@
 import { ref, watch, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { settings } from "@config";
-import { ANDROID_APP_RELEASES_URL } from "@/config/androidApp";
+import { GOOGLE_PLAY_URL, APP_STORE_URL } from "@/config/androidApp";
 import { version } from "../../../package.json";
 import LicenceLine from "../LicenceLine.vue";
 import { useAboutSheet, ABOUT_HASH } from "@/composables/useAboutSheet";
@@ -166,7 +165,7 @@ onMounted(() => {
 });
 
 const repos = [
-  { name: "sensors.social", owner: "PinoutLimited", label: "footer.repoMap" },
+  { name: "sensors.social", label: "footer.repoMap" },
   { name: "altruist-firmware", label: "footer.repoFirmware" },
   { name: "sensors-connectivity", label: "footer.repoConnectivity" },
   { name: "RoSeMAN", label: "footer.repoRoseman" },

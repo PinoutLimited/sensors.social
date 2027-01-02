@@ -25,6 +25,7 @@ import {
 } from "../utils/map/themeScheme";
 import { init as initSensors } from "../utils/map/sensors";
 import { init as initMessages } from "../utils/map/messages";
+import { initMeshGateways } from "../utils/map/meshGateways";
 import { destroyWindLayer } from "../utils/map/wind";
 import { useMap } from "@/composables/useMap";
 import { useBookmarks } from "@/composables/useBookmarks";
@@ -38,7 +39,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["clickMarker", "clickMessage"]);
+const emit = defineEmits(["clickMarker", "clickMessage", "viewChange"]);
 
 // Ref для Footer компонента
 const footerRef = ref(null);
@@ -251,6 +252,7 @@ const onMapMove = (e) => {
   };
 
   mapState.setMapSettings(route, router, settings);
+  emit("viewChange", e.target);
 };
 
 // Настраивает обработчики событий карты (зум, перемещение)
@@ -281,6 +283,8 @@ const initializeMapComponents = async () => {
     emit("clickMessage", data);
   });
 
+  initMeshGateways(map.value);
+
   if (mapState.currentProvider.value === "realtime") {
     // await initWindLayer();
   }
@@ -309,6 +313,8 @@ const loadMap = async () => {
 
   setupMapEventHandlers();
   await initializeMapComponents();
+  // the first view counts too: a link straight into Belgium asks about Belgium
+  emit("viewChange", toRaw(map.value));
 };
 
 // Watchers

@@ -34,6 +34,16 @@
       />
 
       <ToggleButton
+        v-if="settings.FEEDS"
+        :model-value="feedsLayer === true"
+        @update:modelValue="setFeedsLayer"
+        icon-class="fa-solid fa-landmark"
+        class="feeds-toggle"
+        :label="$t('layer.gov')"
+        :title="$t('layer.govHint')"
+      />
+
+      <ToggleButton
         v-if="hasMessagesData"
         v-model="messages"
         :icon-class="messages ? 'fa-solid fa-comment' : 'fa-regular fa-comment'"
@@ -46,9 +56,10 @@
           <h3>{{ $t("history.title") }}</h3>
           <HistoryImport />
           <p class="licence-note">
-            {{ $t("Sensor data") }} ©
-            {{ $t("sensors.social contributors") }},
-            <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>
+            {{ $t("Sensor data") }} © {{ $t("sensors.social contributors") }},
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener"
+              >ODbL 1.0</a
+            >
           </p>
         </section>
       </div>
@@ -92,7 +103,6 @@
           <h3>Map settings</h3>
 
           <div class="mapsettings-content">
-
             <!-- выбор даты -->
             <input type="date" v-model="start" :max="maxDate" :disabled="realtime" />
 
@@ -100,7 +110,10 @@
               <ProviderType />
 
               <!-- выбор измерения -->
-              <select v-model="type" v-if="sensorsUI.sensors.length > 0 && availableOptions?.length > 0">
+              <select
+                v-model="type"
+                v-if="sensorsUI.sensors.length > 0 && availableOptions?.length > 0"
+              >
                 <option v-for="opt in availableOptions" :key="opt.value" :value="opt.value">
                   {{ opt.name }}
                 </option>
@@ -138,6 +151,16 @@
                 :disabled="!firesAllowed"
                 :label="$t('layer.fires')"
                 :title="firesAllowed ? $t('layer.firesHint') : $t('layer.firesUnavailable')"
+              />
+
+              <ToggleButton
+                v-if="settings.FEEDS"
+                :model-value="feedsLayer === true"
+                @update:modelValue="setFeedsLayer"
+                icon-class="fa-solid fa-landmark"
+                class="feeds-toggle"
+                :label="$t('layer.gov')"
+                :title="$t('layer.govHint')"
               />
 
               <ToggleButton
@@ -221,6 +244,7 @@ import { resolveMapColorScheme } from "../../utils/map/themeScheme";
 import { initWindLayer, switchWindLayer, destroyWindLayer } from "../../utils/map/wind";
 import { switchAodLayer, isAodAvailable } from "../../utils/map/aod";
 import { switchFiresLayer, isFiresAvailable } from "../../utils/map/fires";
+import { feedsLayer, setFeedsLayer } from "../../utils/map/feeds";
 import measurements from "../../measurements";
 import { sortMapLayerUnits } from "../../measurements/tools";
 // import { getTypeProvider } from "../../utils/utils"; // deprecated
@@ -867,14 +891,16 @@ defineExpose({
 }
 
 .mapcontrols {
-  bottom: 0;
   box-sizing: border-box;
-  display: flex;
-  justify-content: space-between;
-  left: 0;
-  padding: 0 var(--app-controlsgap) var(--app-controlsgap);
   position: absolute;
+  left: 0;
   right: 0;
+  bottom: 0;
+  padding: 0 var(--app-controlsgap) var(--app-controlsgap);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  justify-content: space-between;
   z-index: 12;
   pointer-events: none;
 }
@@ -983,7 +1009,6 @@ input[type="date"][disabled] {
 .footercontrol-narrow {
   display: none;
 }
-
 
 #mapsettings {
   min-width: 20vw;
